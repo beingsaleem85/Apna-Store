@@ -131,146 +131,174 @@ class CheckoutAddressSection extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isCompact = constraints.maxWidth < 550;
+          final firstNameField = _buildTextField(
+            label: 'First Name *',
+            controller: firstNameController,
+            hint: 'e.g. Ali',
+            validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+          );
+          final lastNameField = _buildTextField(
+            label: 'Last Name *',
+            controller: lastNameController,
+            hint: 'e.g. Khan',
+            validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+          );
+          final phoneField = _buildTextField(
+            label: 'Mobile Number *',
+            controller: phoneController,
+            hint: '03001234567',
+            keyboardType: TextInputType.phone,
+            prefixText: '🇵🇰 +92 ',
+            validator: (v) => v == null || v.trim().length < 10 ? 'Enter valid 11-digit phone' : null,
+          );
+          final altPhoneField = _buildTextField(
+            label: 'Alternative Mobile (Optional)',
+            controller: altPhoneController,
+            hint: '03xx-xxxxxxx',
+            keyboardType: TextInputType.phone,
+            prefixText: '💬 ',
+          );
+          final provinceField = _buildDropdownField(
+            label: 'Province / Territory *',
+            value: selectedProvince,
+            items: provinces,
+            onChanged: onProvinceChanged,
+          );
+          final cityField = _buildDropdownField(
+            label: 'City *',
+            value: selectedCity,
+            items: cities,
+            onChanged: onCityChanged,
+          );
+          final landmarkField = _buildTextField(
+            label: 'Famous Landmark (Optional)',
+            controller: landmarkController,
+            hint: 'e.g. Near Allied Bank',
+          );
+          final postalField = _buildTextField(
+            label: 'Postal Code (Optional)',
+            controller: postalCodeController,
+            hint: 'e.g. 54000',
+            keyboardType: TextInputType.number,
+          );
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('1. Customer & Shipping Address', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-              if (state.addresses.isNotEmpty)
-                DropdownButton<String>(
-                  value: selectedAddressId,
-                  hint: const Text('Select Saved Address', style: TextStyle(fontSize: 12)),
-                  underline: const SizedBox(),
-                  items: state.addresses.map((a) {
-                    return DropdownMenuItem<String>(
-                      value: a.id,
-                      child: Text('${a.title} (${a.city})', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                    );
-                  }).toList(),
-                  onChanged: (val) {
-                    if (val != null) {
-                      final found = state.addresses.firstWhere((a) => a.id == val);
-                      onAddressSelected(found);
-                    }
-                  },
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    const Text('1. Customer & Shipping Address', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                    if (state.addresses.isNotEmpty)
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 230),
+                        child: DropdownButton<String>(
+                          isExpanded: true,
+                          value: selectedAddressId,
+                          hint: const Text('Select Saved Address', overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12)),
+                          underline: const SizedBox(),
+                          items: state.addresses.map((a) {
+                            return DropdownMenuItem<String>(
+                              value: a.id,
+                              child: Text('${a.title} (${a.city})', overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                            );
+                          }).toList(),
+                          onChanged: (val) {
+                            if (val != null) {
+                              final found = state.addresses.firstWhere((a) => a.id == val);
+                              onAddressSelected(found);
+                            }
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              if (isCompact) ...[
+                firstNameField,
+                const SizedBox(height: 14),
+                lastNameField,
+              ] else
+                Row(
+                  children: [
+                    Expanded(child: firstNameField),
+                    const SizedBox(width: 16),
+                    Expanded(child: lastNameField),
+                  ],
+                ),
+              const SizedBox(height: 14),
+
+              if (isCompact) ...[
+                phoneField,
+                const SizedBox(height: 14),
+                altPhoneField,
+              ] else
+                Row(
+                  children: [
+                    Expanded(child: phoneField),
+                    const SizedBox(width: 16),
+                    Expanded(child: altPhoneField),
+                  ],
+                ),
+              const SizedBox(height: 14),
+
+              _buildTextField(
+                label: 'Email Address (For Order Receipts)',
+                controller: emailController,
+                hint: 'ali.khan@example.com',
+                keyboardType: TextInputType.emailAddress,
+              ),
+              const SizedBox(height: 20),
+              const Divider(color: Color(0xFFF1F5F9)),
+              const SizedBox(height: 14),
+
+              if (isCompact) ...[
+                provinceField,
+                const SizedBox(height: 14),
+                cityField,
+              ] else
+                Row(
+                  children: [
+                    Expanded(child: provinceField),
+                    const SizedBox(width: 16),
+                    Expanded(child: cityField),
+                  ],
+                ),
+              const SizedBox(height: 14),
+
+              _buildTextField(
+                label: 'Complete Street Address (House/Apartment #, Street, Block, Area) *',
+                controller: addressLineController,
+                hint: 'e.g. House #142, Street 5, Sector F-8/3',
+                validator: (v) => v == null || v.trim().isEmpty ? 'Please enter your shipping address' : null,
+              ),
+              const SizedBox(height: 14),
+
+              if (isCompact) ...[
+                landmarkField,
+                const SizedBox(height: 14),
+                postalField,
+              ] else
+                Row(
+                  children: [
+                    Expanded(child: landmarkField),
+                    const SizedBox(width: 16),
+                    Expanded(child: postalField),
+                  ],
                 ),
             ],
-          ),
-          const SizedBox(height: 16),
-
-          Row(
-            children: [
-              Expanded(
-                child: _buildTextField(
-                  label: 'First Name *',
-                  controller: firstNameController,
-                  hint: 'e.g. Ali',
-                  validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _buildTextField(
-                  label: 'Last Name *',
-                  controller: lastNameController,
-                  hint: 'e.g. Khan',
-                  validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-
-          Row(
-            children: [
-              Expanded(
-                child: _buildTextField(
-                  label: 'Mobile Number *',
-                  controller: phoneController,
-                  hint: '03001234567',
-                  keyboardType: TextInputType.phone,
-                  prefixText: '🇵🇰 +92 ',
-                  validator: (v) => v == null || v.trim().length < 10 ? 'Enter valid 11-digit phone' : null,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _buildTextField(
-                  label: 'Alternative Mobile (Optional)',
-                  controller: altPhoneController,
-                  hint: '03xx-xxxxxxx',
-                  keyboardType: TextInputType.phone,
-                  prefixText: '💬 ',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-
-          _buildTextField(
-            label: 'Email Address (For Order Receipts)',
-            controller: emailController,
-            hint: 'ali.khan@example.com',
-            keyboardType: TextInputType.emailAddress,
-          ),
-          const SizedBox(height: 20),
-          const Divider(color: Color(0xFFF1F5F9)),
-          const SizedBox(height: 14),
-
-          Row(
-            children: [
-              Expanded(
-                child: _buildDropdownField(
-                  label: 'Province / Territory *',
-                  value: selectedProvince,
-                  items: provinces,
-                  onChanged: onProvinceChanged,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _buildDropdownField(
-                  label: 'City *',
-                  value: selectedCity,
-                  items: cities,
-                  onChanged: onCityChanged,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-
-          _buildTextField(
-            label: 'Complete Street Address (House/Apartment #, Street, Block, Area) *',
-            controller: addressLineController,
-            hint: 'e.g. House #142, Street 5, Sector F-8/3',
-            validator: (v) => v == null || v.trim().isEmpty ? 'Please enter your shipping address' : null,
-          ),
-          const SizedBox(height: 14),
-
-          Row(
-            children: [
-              Expanded(
-                child: _buildTextField(
-                  label: 'Famous Landmark (Optional)',
-                  controller: landmarkController,
-                  hint: 'e.g. Near Allied Bank',
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _buildTextField(
-                  label: 'Postal Code (Optional)',
-                  controller: postalCodeController,
-                  hint: 'e.g. 54000',
-                  keyboardType: TextInputType.number,
-                ),
-              ),
-            ],
-          ),
-        ],
+          );
+        },
       ),
     );
   }

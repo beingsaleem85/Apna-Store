@@ -31,12 +31,19 @@ class CheckoutActionBar extends StatelessWidget {
                     height: 22,
                     child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
                   )
-                : const Row(
+                : Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
+                    children: const [
                       Icon(Icons.check_circle_outline, size: 20),
                       SizedBox(width: 8),
-                      Text('PLACE CONFIRMED ORDER NOW', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
+                      Flexible(
+                        child: Text(
+                          'PLACE CONFIRMED ORDER NOW',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                        ),
+                      ),
                     ],
                   ),
           ),

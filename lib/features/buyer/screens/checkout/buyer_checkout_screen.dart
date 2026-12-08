@@ -192,6 +192,7 @@ class _BuyerCheckoutScreenState extends State<BuyerCheckoutScreen> {
     final int subtotal = state.cartProducts.fold(0, (sum, p) => sum + (int.tryParse(p.price.replaceAll(',', '')) ?? 0));
     final int shippingFee = uniqueProducts.isEmpty ? 0 : 150;
     final int grandTotal = (subtotal + shippingFee - _couponDiscount).clamp(0, 999999);
+    final screenWidth = MediaQuery.of(context).size.width;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
@@ -204,62 +205,81 @@ class _BuyerCheckoutScreenState extends State<BuyerCheckoutScreen> {
               child: Center(
                 child: Container(
                   constraints: const BoxConstraints(maxWidth: 1280),
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF0F172A), size: 22),
-                            tooltip: 'Back to Previous Page',
-                            onPressed: () {
-                              if (Navigator.canPop(context)) {
-                                Navigator.pop(context);
-                              } else {
-                                Navigator.pushReplacementNamed(context, '/');
-                              }
-                            },
+                  padding: EdgeInsets.symmetric(horizontal: screenWidth < 600 ? 12 : 24, vertical: 14),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      spacing: 12,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: (screenWidth - (screenWidth < 600 ? 24 : 48)).clamp(200.0, 600.0)),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF0F172A), size: 22),
+                                tooltip: 'Back to Previous Page',
+                                constraints: screenWidth < 500 ? const BoxConstraints(minWidth: 34, minHeight: 34) : null,
+                                padding: screenWidth < 500 ? EdgeInsets.zero : const EdgeInsets.all(8),
+                                onPressed: () {
+                                  if (Navigator.canPop(context)) {
+                                    Navigator.pop(context);
+                                  } else {
+                                    Navigator.pushReplacementNamed(context, '/');
+                                  }
+                                },
+                              ),
+                              SizedBox(width: screenWidth < 500 ? 4 : 8),
+                              Flexible(
+                                child: InkWell(
+                                  onTap: () => Navigator.pushReplacementNamed(context, '/'),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(
+                                        padding: EdgeInsets.all(screenWidth < 500 ? 6 : 8),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF059669),
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: Icon(Icons.shopping_bag_outlined, color: Colors.white, size: screenWidth < 500 ? 18 : 20),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Flexible(
+                                        child: Text(
+                                          'Elegant Marketplace',
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: screenWidth < 500 ? 15 : 20,
+                                            fontWeight: FontWeight.w900,
+                                            color: const Color(0xFF0F172A),
+                                            letterSpacing: -0.5,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 8),
-                          InkWell(
-                            onTap: () => Navigator.pushReplacementNamed(context, '/'),
-                            child: Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF059669),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 20),
-                                ),
-                                const SizedBox(width: 10),
-                                const Text(
-                                  'Elegant Marketplace',
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w900,
-                                    color: Color(0xFF0F172A),
-                                    letterSpacing: -0.5,
-                                  ),
-                                ),
-                              ],
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: const [
+                            Icon(Icons.lock_rounded, color: Color(0xFF059669), size: 18),
+                            SizedBox(width: 6),
+                            Text(
+                              '100% SECURE CHECKOUT',
+                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFF059669), letterSpacing: 0.5),
                             ),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        children: const [
-                          Icon(Icons.lock_rounded, color: Color(0xFF059669), size: 18),
-                          SizedBox(width: 6),
-                          Text(
-                            '100% SECURE CHECKOUT',
-                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFF059669), letterSpacing: 0.5),
-                          ),
-                        ],
-                      ),
-                    ],
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -273,21 +293,24 @@ class _BuyerCheckoutScreenState extends State<BuyerCheckoutScreen> {
               child: Center(
                 child: Container(
                   constraints: const BoxConstraints(maxWidth: 1280),
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Row(
-                    children: [
-                      InkWell(
-                        onTap: () => Navigator.pushNamed(context, '/'),
-                        child: const Text('Home', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-                      ),
-                      const Text('  /  ', style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8))),
-                      InkWell(
-                        onTap: () => Navigator.pushNamed(context, '/buyer/cart'),
-                        child: const Text('Shopping Cart', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-                      ),
-                      const Text('  /  ', style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8))),
-                      const Text('Checkout & Payment', style: TextStyle(fontSize: 12, color: Color(0xFF0F172A), fontWeight: FontWeight.bold)),
-                    ],
+                  padding: EdgeInsets.symmetric(horizontal: screenWidth < 600 ? 12 : 24),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        InkWell(
+                          onTap: () => Navigator.pushNamed(context, '/'),
+                          child: const Text('Home', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                        ),
+                        const Text('  /  ', style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8))),
+                        InkWell(
+                          onTap: () => Navigator.pushNamed(context, '/buyer/cart'),
+                          child: const Text('Shopping Cart', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                        ),
+                        const Text('  /  ', style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8))),
+                        const Text('Checkout & Payment', style: TextStyle(fontSize: 12, color: Color(0xFF0F172A), fontWeight: FontWeight.bold)),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -297,7 +320,7 @@ class _BuyerCheckoutScreenState extends State<BuyerCheckoutScreen> {
             Center(
               child: Container(
                 constraints: const BoxConstraints(maxWidth: 1280),
-                padding: const EdgeInsets.symmetric(horizontal: 24),
+                padding: EdgeInsets.symmetric(horizontal: screenWidth < 600 ? 12 : 24),
                 child: Form(
                   key: _formKey,
                   onChanged: () => setState(() {}),

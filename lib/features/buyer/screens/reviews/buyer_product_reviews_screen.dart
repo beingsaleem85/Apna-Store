@@ -79,7 +79,7 @@ class _BuyerProductReviewsScreenState extends State<BuyerProductReviewsScreen> {
         backgroundColor: const Color(0xFF004D40),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20.0),
+        padding: EdgeInsets.all(MediaQuery.of(context).size.width < 600 ? 12.0 : 20.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -88,7 +88,7 @@ class _BuyerProductReviewsScreenState extends State<BuyerProductReviewsScreen> {
               elevation: 2,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               child: Padding(
-                padding: const EdgeInsets.all(20.0),
+                padding: EdgeInsets.all(MediaQuery.of(context).size.width < 600 ? 14.0 : 20.0),
                 child: Row(
                   children: [
                     Column(
@@ -127,7 +127,7 @@ class _BuyerProductReviewsScreenState extends State<BuyerProductReviewsScreen> {
               elevation: 2,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               child: Padding(
-                padding: const EdgeInsets.all(20.0),
+                padding: EdgeInsets.all(MediaQuery.of(context).size.width < 600 ? 14.0 : 20.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -135,14 +135,21 @@ class _BuyerProductReviewsScreenState extends State<BuyerProductReviewsScreen> {
                     const SizedBox(height: 12),
 
                     // Star Selector
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         const Text('Your Rating:', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-                        const SizedBox(width: 12),
                         Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: List.generate(5, (index) {
                             final starVal = index + 1.0;
                             return IconButton(
+                              padding: const EdgeInsets.all(4),
+                              constraints: const BoxConstraints(),
+                              visualDensity: VisualDensity.compact,
+                              style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                               icon: Icon(
                                 starVal <= _userSelectedRating ? Icons.star : Icons.star_border,
                                 color: const Color(0xFFFDB913),
@@ -167,51 +174,57 @@ class _BuyerProductReviewsScreenState extends State<BuyerProductReviewsScreen> {
                     const SizedBox(height: 12),
 
                     // Attach Buyer Photo Button
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        OutlinedButton.icon(
-                          icon: Icon(_isPhotoAttached ? Icons.check_circle : Icons.add_a_photo, color: const Color(0xFF004D40)),
-                          label: Text(_isPhotoAttached ? 'Photo Attached' : 'Attach Buyer Photo'),
-                          onPressed: () {
-                            setState(() => _isPhotoAttached = true);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Buyer photo attached to review!')),
-                            );
-                          },
-                        ),
-                        ElevatedButton.icon(
-                          icon: const Icon(Icons.send),
-                          label: const Text('Submit Review'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF004D40),
-                            foregroundColor: Colors.white,
-                          ),
-                          onPressed: () {
-                            if (_reviewTextController.text.isNotEmpty) {
-                              setState(() {
-                                _reviews.insert(
-                                  0,
-                                  ReviewItem(
-                                    author: 'You (Verified Buyer)',
-                                    rating: _userSelectedRating,
-                                    date: 'Just now',
-                                    text: _reviewTextController.text,
-                                    isVerified: true,
-                                    helpfulCount: 0,
-                                    photoIcons: _isPhotoAttached ? [Icons.camera_alt] : [],
-                                  ),
-                                );
-                                _reviewTextController.clear();
-                                _isPhotoAttached = false;
-                              });
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        spacing: 10,
+                        runSpacing: 8,
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          OutlinedButton.icon(
+                            icon: Icon(_isPhotoAttached ? Icons.check_circle : Icons.add_a_photo, color: const Color(0xFF004D40)),
+                            label: Text(_isPhotoAttached ? 'Photo Attached' : 'Attach Buyer Photo'),
+                            onPressed: () {
+                              setState(() => _isPhotoAttached = true);
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Review Submitted! Thank you for rating this product.')),
+                                const SnackBar(content: Text('Buyer photo attached to review!')),
                               );
-                            }
-                          },
-                        ),
-                      ],
+                            },
+                          ),
+                          ElevatedButton.icon(
+                            icon: const Icon(Icons.send),
+                            label: const Text('Submit Review'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF004D40),
+                              foregroundColor: Colors.white,
+                            ),
+                            onPressed: () {
+                              if (_reviewTextController.text.isNotEmpty) {
+                                setState(() {
+                                  _reviews.insert(
+                                    0,
+                                    ReviewItem(
+                                      author: 'You (Verified Buyer)',
+                                      rating: _userSelectedRating,
+                                      date: 'Just now',
+                                      text: _reviewTextController.text,
+                                      isVerified: true,
+                                      helpfulCount: 0,
+                                      photoIcons: _isPhotoAttached ? [Icons.camera_alt] : [],
+                                    ),
+                                  );
+                                  _reviewTextController.clear();
+                                  _isPhotoAttached = false;
+                                });
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('Review Submitted! Thank you for rating this product.')),
+                                );
+                              }
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -220,17 +233,23 @@ class _BuyerProductReviewsScreenState extends State<BuyerProductReviewsScreen> {
             const SizedBox(height: 20),
 
             // Review Filter Header
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('Buyer Reviews (${filteredList.length})', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-                FilterChip(
-                  label: const Text('With Photos Only', style: TextStyle(fontSize: 11)),
-                  selected: _filterPhotosOnly,
-                  selectedColor: const Color(0xFFFDB913),
-                  onSelected: (val) => setState(() => _filterPhotosOnly = val),
-                ),
-              ],
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text('Buyer Reviews (${filteredList.length})', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                  FilterChip(
+                    label: const Text('With Photos Only', style: TextStyle(fontSize: 11)),
+                    selected: _filterPhotosOnly,
+                    selectedColor: const Color(0xFFFDB913),
+                    onSelected: (val) => setState(() => _filterPhotosOnly = val),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 12),
 
@@ -251,36 +270,43 @@ class _BuyerProductReviewsScreenState extends State<BuyerProductReviewsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                CircleAvatar(
-                                  radius: 14,
-                                  backgroundColor: const Color(0xFF004D40).withOpacity(0.1),
-                                  child: Text(r.author[0], style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF004D40), fontSize: 12)),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(r.author, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                                if (r.isVerified) ...[
-                                  const SizedBox(width: 6),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                    decoration: BoxDecoration(color: Colors.green.shade100, borderRadius: BorderRadius.circular(4)),
-                                    child: const Row(
-                                      children: [
-                                        Icon(Icons.verified, size: 10, color: Colors.green),
-                                        SizedBox(width: 2),
-                                        Text('Verified Purchase', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.green)),
-                                      ],
-                                    ),
+                        SizedBox(
+                          width: double.infinity,
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 4,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  CircleAvatar(
+                                    radius: 14,
+                                    backgroundColor: const Color(0xFF004D40).withOpacity(0.1),
+                                    child: Text(r.author[0], style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF004D40), fontSize: 12)),
                                   ),
+                                  Text(r.author, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                  if (r.isVerified)
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                      decoration: BoxDecoration(color: Colors.green.shade100, borderRadius: BorderRadius.circular(4)),
+                                      child: const Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(Icons.verified, size: 10, color: Colors.green),
+                                          SizedBox(width: 2),
+                                          Text('Verified Purchase', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.green)),
+                                        ],
+                                      ),
+                                    ),
                                 ],
-                              ],
-                            ),
-                            Text(r.date, style: const TextStyle(fontSize: 10, color: Colors.grey)),
-                          ],
+                              ),
+                              Text(r.date, style: const TextStyle(fontSize: 10, color: Colors.grey)),
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 8),
 

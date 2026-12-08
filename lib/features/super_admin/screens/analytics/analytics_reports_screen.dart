@@ -467,7 +467,7 @@ class _AnalyticsReportsScreenState extends State<AnalyticsReportsScreen> {
           ],
         ),
         content: SizedBox(
-          width: 500,
+          width: (MediaQuery.of(context).size.width - 64).clamp(260.0, 500.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -589,7 +589,7 @@ class _AnalyticsReportsScreenState extends State<AnalyticsReportsScreen> {
           ],
         ),
         content: SizedBox(
-          width: 650,
+          width: (MediaQuery.of(context).size.width - 64).clamp(260.0, 650.0),
           height: 380,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -212,14 +212,24 @@ class _HeroCtaButtonState extends State<HeroCtaButton> {
         style: ElevatedButton.styleFrom(
           backgroundColor: _isHovered ? const Color(0xFF004D40) : const Color(0xFFFDB913),
           foregroundColor: _isHovered ? Colors.white : Colors.black,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          padding: EdgeInsets.symmetric(
+            horizontal: MediaQuery.of(context).size.width < 500 ? 14 : 24,
+            vertical: MediaQuery.of(context).size.width < 500 ? 10 : 14,
+          ),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           elevation: _isHovered ? 4 : 1,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(widget.text, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+            Flexible(
+              child: Text(
+                widget.text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              ),
+            ),
             const SizedBox(width: 6),
             const Icon(Icons.arrow_forward_rounded, size: 16),
           ],

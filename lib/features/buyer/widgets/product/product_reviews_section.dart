@@ -307,48 +307,59 @@ class _ProductReviewsSectionState extends State<ProductReviewsSection> {
                   final c2 = _reviews.where((r) => (r['rating'] as num?)?.toInt() == 2).length;
                   final c1 = _reviews.where((r) => (r['rating'] as num?)?.toInt() == 1).length;
 
+                  final summaryCol = Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Text(avgRating.toStringAsFixed(1), style: TextStyle(fontSize: isMobile ? 36 : 44, fontWeight: FontWeight.w900, color: const Color(0xFF0F172A))),
+                          const Text('/5', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF94A3B8))),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: List.generate(
+                          5,
+                          (index) => Icon(
+                            index < avgRating.round() ? Icons.star : Icons.star_border,
+                            color: const Color(0xFFF59E0B),
+                            size: isMobile ? 20 : 24,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text('$totalRatings Ratings', style: const TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w500)),
+                    ],
+                  );
+                  final barsCol = Column(
+                    children: [
+                      _buildRatingBar(5, c5, totalBase),
+                      _buildRatingBar(4, c4, totalBase),
+                      _buildRatingBar(3, c3, totalBase),
+                      _buildRatingBar(2, c2, totalBase),
+                      _buildRatingBar(1, c1, totalBase),
+                    ],
+                  );
+
+                  if (isMobile) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        summaryCol,
+                        const SizedBox(height: 16),
+                        barsCol,
+                      ],
+                    );
+                  }
+
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.baseline,
-                            textBaseline: TextBaseline.alphabetic,
-                            children: [
-                              Text(avgRating.toStringAsFixed(1), style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w900, color: Color(0xFF0F172A))),
-                              const Text('/5', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF94A3B8))),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Row(
-                            children: List.generate(
-                              5,
-                              (index) => Icon(
-                                index < avgRating.round() ? Icons.star : Icons.star_border,
-                                color: const Color(0xFFF59E0B),
-                                size: 24,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text('$totalRatings Ratings', style: const TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w500)),
-                        ],
-                      ),
-                      SizedBox(width: isMobile ? 24 : 60),
-
-                      Expanded(
-                        child: Column(
-                          children: [
-                            _buildRatingBar(5, c5, totalBase),
-                            _buildRatingBar(4, c4, totalBase),
-                            _buildRatingBar(3, c3, totalBase),
-                            _buildRatingBar(2, c2, totalBase),
-                            _buildRatingBar(1, c1, totalBase),
-                          ],
-                        ),
-                      ),
+                      summaryCol,
+                      const SizedBox(width: 60),
+                      Expanded(child: barsCol),
                     ],
                   );
                 },
@@ -357,24 +368,42 @@ class _ProductReviewsSectionState extends State<ProductReviewsSection> {
               const Divider(color: Color(0xFFE2E8F0)),
               const SizedBox(height: 16),
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Product Reviews', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-                  Row(
-                    children: const [
-                      Icon(Icons.swap_vert, size: 16, color: Color(0xFF64748B)),
-                      SizedBox(width: 4),
-                      Text('Sort: ', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-                      Text('Relevance', style: TextStyle(fontSize: 12, color: Color(0xFF0F172A), fontWeight: FontWeight.bold)),
-                      SizedBox(width: 16),
-                      Icon(Icons.filter_alt_outlined, size: 16, color: Color(0xFF64748B)),
-                      SizedBox(width: 4),
-                      Text('Filter: ', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-                      Text('All star', style: TextStyle(fontSize: 12, color: Color(0xFF0F172A), fontWeight: FontWeight.bold)),
-                    ],
-                  ),
-                ],
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    const Text('Product Reviews', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: const [
+                            Icon(Icons.swap_vert, size: 16, color: Color(0xFF64748B)),
+                            SizedBox(width: 4),
+                            Text('Sort: ', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                            Text('Relevance', style: TextStyle(fontSize: 12, color: Color(0xFF0F172A), fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: const [
+                            Icon(Icons.filter_alt_outlined, size: 16, color: Color(0xFF64748B)),
+                            SizedBox(width: 4),
+                            Text('Filter: ', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                            Text('All star', style: TextStyle(fontSize: 12, color: Color(0xFF0F172A), fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 20),
 
@@ -418,39 +447,48 @@ class _ProductReviewsSectionState extends State<ProductReviewsSection> {
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: const Color(0xFFE2E8F0)),
           ),
-          padding: const EdgeInsets.all(24.0),
+          padding: EdgeInsets.all(MediaQuery.of(context).size.width < 600 ? 14.0 : 24.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: const [
-                      Icon(Icons.verified_user_rounded, color: Color(0xFF059669), size: 22),
-                      SizedBox(width: 8),
-                      Text(
-                        'Seller Ratings & Performance Reviews',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF0F172A),
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  spacing: 12,
+                  runSpacing: 10,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: const [
+                        Icon(Icons.verified_user_rounded, color: Color(0xFF059669), size: 22),
+                        SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            'Seller Ratings & Performance Reviews',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF0F172A),
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  ElevatedButton.icon(
-                    icon: const Icon(Icons.rate_review_outlined, size: 16),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF059669),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      ],
                     ),
-                    onPressed: () => _showWriteSellerReviewDialog(context),
-                    label: const Text('Rate Seller', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                  ),
-                ],
+                    ElevatedButton.icon(
+                      icon: const Icon(Icons.rate_review_outlined, size: 16),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF059669),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
+                      onPressed: () => _showWriteSellerReviewDialog(context),
+                      label: const Text('Rate Seller', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 20),
 
@@ -523,29 +561,41 @@ class _ProductReviewsSectionState extends State<ProductReviewsSection> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Row(
-                              children: List.generate(
-                                5,
-                                (idx) => Icon(
-                                  Icons.star,
-                                  size: 14,
-                                  color: idx < (sr['rating'] as int) ? const Color(0xFFF59E0B) : const Color(0xFFCBD5E1),
-                                ),
+                        SizedBox(
+                          width: double.infinity,
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 4,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: List.generate(
+                                      5,
+                                      (idx) => Icon(
+                                        Icons.star,
+                                        size: 14,
+                                        color: idx < (sr['rating'] as int) ? const Color(0xFFF59E0B) : const Color(0xFFCBD5E1),
+                                      ),
+                                    ),
+                                  ),
+                                  Text(sr['user'] as String, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    decoration: BoxDecoration(color: const Color(0xFFECFDF5), borderRadius: BorderRadius.circular(4)),
+                                    child: const Text('Verified Buyer', style: TextStyle(fontSize: 9, color: Color(0xFF059669), fontWeight: FontWeight.bold)),
+                                  ),
+                                ],
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(sr['user'] as String, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(color: const Color(0xFFECFDF5), borderRadius: BorderRadius.circular(4)),
-                              child: const Text('Verified Buyer', style: TextStyle(fontSize: 9, color: Color(0xFF059669), fontWeight: FontWeight.bold)),
-                            ),
-                            const Spacer(),
-                            Text(sr['date'] as String, style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
-                          ],
+                              Text(sr['date'] as String, style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 8),
                         Text(sr['comment'] as String, style: const TextStyle(fontSize: 12, color: Color(0xFF334155), height: 1.4)),

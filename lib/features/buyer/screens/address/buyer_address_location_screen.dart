@@ -175,92 +175,124 @@ class _BuyerAddressLocationScreenState extends State<BuyerAddressLocationScreen>
             children: [
               Icon(Icons.location_on, color: brandGreen, size: 18),
               const SizedBox(width: 6),
-              Text('Delivery Information', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: brandGreen)),
+              Expanded(
+                child: Text('Delivery Information', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: brandGreen)),
+              ),
             ],
           ),
           const Divider(height: 20, color: Color(0xFFEAEAEA)),
 
-          // Full Name & Province Row
-          Row(
-            children: [
-              Expanded(
-                child: _buildCompactInputField('Full name', _fullNameController, 'Enter your first and last name', brandGreen),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildCompactDropdown('Province', _selectedProvince, _provinces, (val) => setState(() => _selectedProvince = val!), brandGreen),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isCompact = constraints.maxWidth < 550;
+              final fullNameField = _buildCompactInputField('Full name', _fullNameController, 'Enter your first and last name', brandGreen);
+              final provinceField = _buildCompactDropdown('Province', _selectedProvince, _provinces, (val) => setState(() => _selectedProvince = val!), brandGreen);
+              final phoneField = _buildCompactInputField('Phone Number', _phoneController, 'Please enter your phone number', brandGreen, keyboardType: TextInputType.phone);
+              final cityField = _buildCompactDropdown('City', _selectedCity, _cities, (val) => setState(() => _selectedCity = val!), brandGreen);
+              final buildingField = _buildCompactInputField('Building / House No / Floor / Street', _buildingController, 'Please enter', brandGreen);
+              final areaField = _buildCompactDropdown('Area', _selectedArea, _areas, (val) => setState(() => _selectedArea = val!), brandGreen);
+              final landmarkField = _buildCompactInputField('Colony / Suburb / Locality / Landmark', _landmarkController, 'Please enter', brandGreen);
+              final addressField = _buildCompactInputField('Address', _addressController, 'For Example: House# 123, Street# 123, ABC Road', brandGreen);
 
-          // Phone Number & City Row
-          Row(
-            children: [
-              Expanded(
-                child: _buildCompactInputField('Phone Number', _phoneController, 'Please enter your phone number', brandGreen, keyboardType: TextInputType.phone),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildCompactDropdown('City', _selectedCity, _cities, (val) => setState(() => _selectedCity = val!), brandGreen),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (isCompact) ...[
+                    fullNameField,
+                    const SizedBox(height: 12),
+                    provinceField,
+                  ] else
+                    Row(
+                      children: [
+                        Expanded(child: fullNameField),
+                        const SizedBox(width: 12),
+                        Expanded(child: provinceField),
+                      ],
+                    ),
+                  const SizedBox(height: 12),
 
-          // Building/House & Area Row
-          Row(
-            children: [
-              Expanded(
-                child: _buildCompactInputField('Building / House No / Floor / Street', _buildingController, 'Please enter', brandGreen),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildCompactDropdown('Area', _selectedArea, _areas, (val) => setState(() => _selectedArea = val!), brandGreen),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
+                  if (isCompact) ...[
+                    phoneField,
+                    const SizedBox(height: 12),
+                    cityField,
+                  ] else
+                    Row(
+                      children: [
+                        Expanded(child: phoneField),
+                        const SizedBox(width: 12),
+                        Expanded(child: cityField),
+                      ],
+                    ),
+                  const SizedBox(height: 12),
 
-          // Landmark & Address Row
-          Row(
-            children: [
-              Expanded(
-                child: _buildCompactInputField('Colony / Suburb / Locality / Landmark', _landmarkController, 'Please enter', brandGreen),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildCompactInputField('Address', _addressController, 'For Example: House# 123, Street# 123, ABC Road', brandGreen),
-              ),
-            ],
+                  if (isCompact) ...[
+                    buildingField,
+                    const SizedBox(height: 12),
+                    areaField,
+                  ] else
+                    Row(
+                      children: [
+                        Expanded(child: buildingField),
+                        const SizedBox(width: 12),
+                        Expanded(child: areaField),
+                      ],
+                    ),
+                  const SizedBox(height: 12),
+
+                  if (isCompact) ...[
+                    landmarkField,
+                    const SizedBox(height: 12),
+                    addressField,
+                  ] else
+                    Row(
+                      children: [
+                        Expanded(child: landmarkField),
+                        const SizedBox(width: 12),
+                        Expanded(child: addressField),
+                      ],
+                    ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 16),
 
           // Delivery Label Buttons & SAVE Action
-          Row(
-            children: [
-              const Text('Select a label for effective delivery:', style: TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.w600)),
-              const SizedBox(width: 12),
-              _buildLabelChip('OFFICE', Icons.business, brandGreen),
-              const SizedBox(width: 8),
-              _buildLabelChip('HOME', Icons.home, brandGreen),
-              const Spacer(),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: brandGreen,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                  elevation: 0,
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    const Text('Select a label for effective delivery:', style: TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.w600)),
+                    _buildLabelChip('OFFICE', Icons.business, brandGreen),
+                    _buildLabelChip('HOME', Icons.home, brandGreen),
+                  ],
                 ),
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Delivery address saved successfully!')),
-                  );
-                },
-                child: const Text('SAVE', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-              ),
-            ],
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: brandGreen,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                    elevation: 0,
+                  ),
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Delivery address saved successfully!')),
+                    );
+                  },
+                  child: const Text('SAVE', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -306,6 +338,7 @@ class _BuyerAddressLocationScreenState extends State<BuyerAddressLocationScreen>
           height: 42,
           child: DropdownButtonFormField<String>(
             value: value,
+            isExpanded: true,
             style: const TextStyle(fontSize: 12, color: Colors.black87),
             decoration: InputDecoration(
               isDense: true,
@@ -359,18 +392,25 @@ class _BuyerAddressLocationScreenState extends State<BuyerAddressLocationScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Package 1 of 1', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: brandGreen)),
-              const Text('Shipped by Official Vendor', style: TextStyle(fontSize: 11, color: Colors.grey)),
-            ],
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text('Package 1 of 1', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: brandGreen)),
+                const Text('Shipped by Official Vendor', style: TextStyle(fontSize: 11, color: Colors.grey)),
+              ],
+            ),
           ),
           const Divider(height: 20, color: Color(0xFFEAEAEA)),
 
           // Delivery Option Selection Box (Apna Store Green Selected Card)
           Container(
-            width: 260,
+            constraints: const BoxConstraints(maxWidth: 260),
+            width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: Colors.green.shade50.withOpacity(0.4),
@@ -419,43 +459,18 @@ class _BuyerAddressLocationScreenState extends State<BuyerAddressLocationScreen>
                 final priceVal = int.tryParse(p.price) ?? 1000;
                 final originalPrice = (priceVal * 1.35).toInt();
 
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: Image.network(
-                        p.imageUrl,
-                        width: 60,
-                        height: 60,
-                        fit: BoxFit.cover,
-                        errorBuilder: (ctx, err, stack) => Container(
-                          width: 60, height: 60, color: Colors.grey.shade200,
-                          child: const Icon(Icons.shopping_bag, color: Colors.grey),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(p.name, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold), maxLines: 2, overflow: TextOverflow.ellipsis),
-                          const SizedBox(height: 4),
-                          Text('Category: ${p.category}', style: const TextStyle(fontSize: 10, color: Colors.grey)),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                return LayoutBuilder(
+                  builder: (context, constraints) {
+                    final isNarrowPkg = constraints.maxWidth < 360;
+                    final priceActions = Wrap(
+                      spacing: 10,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text('Rs. $priceVal', style: TextStyle(fontWeight: FontWeight.bold, color: brandGreen, fontSize: 13)),
-                        const SizedBox(height: 2),
                         Text('Rs. $originalPrice', style: const TextStyle(fontSize: 10, color: Colors.grey, decoration: TextDecoration.lineThrough)),
-                        const SizedBox(height: 2),
                         const Text('-27%', style: TextStyle(fontSize: 10, color: Colors.grey)),
-                        const SizedBox(height: 4),
+                        const Text('Qty: 1', style: TextStyle(fontSize: 11, color: Colors.black87, fontWeight: FontWeight.bold)),
                         IconButton(
                           icon: const Icon(Icons.delete_outline, size: 16, color: Colors.redAccent),
                           padding: EdgeInsets.zero,
@@ -465,10 +480,66 @@ class _BuyerAddressLocationScreenState extends State<BuyerAddressLocationScreen>
                           },
                         ),
                       ],
-                    ),
-                    const SizedBox(width: 16),
-                    const Text('Qty: 1', style: TextStyle(fontSize: 11, color: Colors.black87, fontWeight: FontWeight.bold)),
-                  ],
+                    );
+
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: Image.network(
+                            p.imageUrl,
+                            width: 60,
+                            height: 60,
+                            fit: BoxFit.cover,
+                            errorBuilder: (ctx, err, stack) => Container(
+                              width: 60, height: 60, color: Colors.grey.shade200,
+                              child: const Icon(Icons.shopping_bag, color: Colors.grey),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(p.name, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold), maxLines: 2, overflow: TextOverflow.ellipsis),
+                              const SizedBox(height: 4),
+                              Text('Category: ${p.category}', style: const TextStyle(fontSize: 10, color: Colors.grey)),
+                              if (isNarrowPkg) ...[
+                                const SizedBox(height: 8),
+                                priceActions,
+                              ],
+                            ],
+                          ),
+                        ),
+                        if (!isNarrowPkg) ...[
+                          const SizedBox(width: 12),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text('Rs. $priceVal', style: TextStyle(fontWeight: FontWeight.bold, color: brandGreen, fontSize: 13)),
+                              const SizedBox(height: 2),
+                              Text('Rs. $originalPrice', style: const TextStyle(fontSize: 10, color: Colors.grey, decoration: TextDecoration.lineThrough)),
+                              const SizedBox(height: 2),
+                              const Text('-27%', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                              const SizedBox(height: 4),
+                              IconButton(
+                                icon: const Icon(Icons.delete_outline, size: 16, color: Colors.redAccent),
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                                onPressed: () {
+                                  appState.removeFromCart(p.id);
+                                },
+                              ),
+                            ],
+                          ),
+                          const SizedBox(width: 16),
+                          const Text('Qty: 1', style: TextStyle(fontSize: 11, color: Colors.black87, fontWeight: FontWeight.bold)),
+                        ],
+                      ],
+                    );
+                  },
                 );
               },
             ),
@@ -559,15 +630,18 @@ class _BuyerAddressLocationScreenState extends State<BuyerAddressLocationScreen>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Invoice and Contact Info', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.grey)),
-              const SizedBox(height: 6),
-              Text(_fullNameController.text, style: const TextStyle(fontSize: 11, color: Colors.black87, fontWeight: FontWeight.bold)),
-              Text(_phoneController.text, style: const TextStyle(fontSize: 11, color: Colors.grey)),
-            ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Invoice and Contact Info', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.grey)),
+                const SizedBox(height: 6),
+                Text(_fullNameController.text, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Colors.black87, fontWeight: FontWeight.bold)),
+                Text(_phoneController.text, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+              ],
+            ),
           ),
+          const SizedBox(width: 8),
           TextButton(
             onPressed: () {},
             style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
@@ -596,7 +670,10 @@ class _BuyerAddressLocationScreenState extends State<BuyerAddressLocationScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Items Total ($itemCount items)', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+              Expanded(
+                child: Text('Items Total ($itemCount items)', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+              ),
+              const SizedBox(width: 8),
               Text('Rs. $subtotal', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
             ],
           ),
@@ -605,7 +682,10 @@ class _BuyerAddressLocationScreenState extends State<BuyerAddressLocationScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Delivery Fee', style: TextStyle(fontSize: 12, color: Colors.grey)),
+              const Expanded(
+                child: Text('Delivery Fee', style: TextStyle(fontSize: 12, color: Colors.grey)),
+              ),
+              const SizedBox(width: 8),
               Text('Rs. $shippingFee', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
             ],
           ),
@@ -614,7 +694,10 @@ class _BuyerAddressLocationScreenState extends State<BuyerAddressLocationScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Voucher Discount', style: TextStyle(fontSize: 12, color: Colors.green)),
+                const Expanded(
+                  child: Text('Voucher Discount', style: TextStyle(fontSize: 12, color: Colors.green)),
+                ),
+                const SizedBox(width: 8),
                 Text('- Rs. $couponDiscount', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.green)),
               ],
             ),
@@ -625,12 +708,15 @@ class _BuyerAddressLocationScreenState extends State<BuyerAddressLocationScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text('Total:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text('Rs. $finalTotal', style: TextStyle(fontWeight: FontWeight.bold, color: brandGreen, fontSize: 18)),
-                  const Text('VAT included, where applicable', style: TextStyle(fontSize: 9, color: Colors.grey)),
-                ],
+              const SizedBox(width: 8),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text('Rs. $finalTotal', style: TextStyle(fontWeight: FontWeight.bold, color: brandGreen, fontSize: 18)),
+                    const Text('VAT included, where applicable', style: TextStyle(fontSize: 9, color: Colors.grey)),
+                  ],
+                ),
               ),
             ],
           ),
@@ -675,44 +761,80 @@ class _BuyerAddressLocationScreenState extends State<BuyerAddressLocationScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Top Row: 4 Columns of links
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _buildFooterLinksCol('Quick Links', ['Home', 'Categories', 'Flash Sale', 'New Arrivals', 'Contact Us'], linkColor),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _buildFooterLinksCol('Customer Service', ['My Account', 'My Orders', 'Wishlist', 'Return Policy', 'FAQs'], linkColor),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _buildFooterLinksCol('Seller Center', ['Become a Seller', 'Seller Dashboard', 'Seller Support'], linkColor),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _buildFooterLinksCol('Company', ['About Us', 'Privacy Policy', 'Terms & Conditions', 'Careers'], linkColor),
-                  ),
-                ],
-              ),
+              // Top Row: Responsive Columns of links
+              if (screenWidth < 700)
+                Wrap(
+                  spacing: 24,
+                  runSpacing: 20,
+                  children: [
+                    SizedBox(
+                      width: (screenWidth - 56).clamp(140.0, 260.0),
+                      child: _buildFooterLinksCol('Quick Links', ['Home', 'Categories', 'Flash Sale', 'New Arrivals', 'Contact Us'], linkColor),
+                    ),
+                    SizedBox(
+                      width: (screenWidth - 56).clamp(140.0, 260.0),
+                      child: _buildFooterLinksCol('Customer Service', ['My Account', 'My Orders', 'Wishlist', 'Return Policy', 'FAQs'], linkColor),
+                    ),
+                    SizedBox(
+                      width: (screenWidth - 56).clamp(140.0, 260.0),
+                      child: _buildFooterLinksCol('Seller Center', ['Become a Seller', 'Seller Dashboard', 'Seller Support'], linkColor),
+                    ),
+                    SizedBox(
+                      width: (screenWidth - 56).clamp(140.0, 260.0),
+                      child: _buildFooterLinksCol('Company', ['About Us', 'Privacy Policy', 'Terms & Conditions', 'Careers'], linkColor),
+                    ),
+                  ],
+                )
+              else
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _buildFooterLinksCol('Quick Links', ['Home', 'Categories', 'Flash Sale', 'New Arrivals', 'Contact Us'], linkColor),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: _buildFooterLinksCol('Customer Service', ['My Account', 'My Orders', 'Wishlist', 'Return Policy', 'FAQs'], linkColor),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: _buildFooterLinksCol('Seller Center', ['Become a Seller', 'Seller Dashboard', 'Seller Support'], linkColor),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: _buildFooterLinksCol('Company', ['About Us', 'Privacy Policy', 'Terms & Conditions', 'Careers'], linkColor),
+                    ),
+                  ],
+                ),
               const SizedBox(height: 36),
               Divider(color: Colors.white.withOpacity(0.15), height: 1),
               const SizedBox(height: 24),
 
               // Bottom Row: Copyright & Security Badges
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('© 2026 Elegant Marketplace. All rights reserved.', style: TextStyle(color: Colors.white70, fontSize: 11)),
-                  const Row(
-                    children: [
-                      Icon(Icons.lock, size: 12, color: Colors.amber),
-                      SizedBox(width: 4),
-                      Text('100% Encrypted & SSL Secure Checkout', style: TextStyle(color: Colors.white70, fontSize: 11)),
-                    ],
-                  ),
-                ],
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    const Text('© 2026 Elegant Marketplace. All rights reserved.', style: TextStyle(color: Colors.white70, fontSize: 11)),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: (screenWidth - 32).clamp(200.0, 500.0)),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.lock, size: 12, color: Colors.amber),
+                          SizedBox(width: 4),
+                          Flexible(
+                            child: Text('100% Encrypted & SSL Secure Checkout', style: TextStyle(color: Colors.white70, fontSize: 11)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -750,58 +872,64 @@ class _BuyerAddressLocationScreenState extends State<BuyerAddressLocationScreen>
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1180),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // Column 1: Customer Care
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Customer Care', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF004D40))),
-                  SizedBox(height: 10),
-                  Text('Help Center\nHow to Buy\nCorporate & Bulk Purchasing\nReturns & Refunds\nElegant Marketplace Shop\nContact Us\nPurchase Protection', style: TextStyle(fontSize: 11, color: Colors.black87, height: 1.7)),
-                ],
-              ),
-              // Column 2: Elegant Marketplace
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Elegant Marketplace', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF004D40))),
-                  SizedBox(height: 10),
-                  Text('About Us\nDigital Payments\nTerms & Conditions\nPrivacy Policy\nNTN Number: 4012118-6\nSTRN Number: 1700401211818\nOnline Shopping App\nSell on Elegant Marketplace\nJoin Affiliate Program', style: TextStyle(fontSize: 11, color: Colors.black87, height: 1.7)),
-                ],
-              ),
-              // Column 3: Happy Shopping App Download Badges
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(color: const Color(0xFF004D40).withOpacity(0.1), borderRadius: BorderRadius.circular(6)),
-                        child: const Icon(Icons.shopping_bag_outlined, color: Color(0xFF004D40), size: 24),
-                      ),
-                      const SizedBox(width: 8),
-                      const Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Happy Shopping', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFFFDB913))),
-                          Text('Download App', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF004D40))),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  _buildAppBadge(Icons.apple, 'Available on the', 'App Store'),
-                  const SizedBox(height: 8),
-                  _buildAppBadge(Icons.play_arrow, 'ANDROID APP ON', 'Google Play'),
-                  const SizedBox(height: 8),
-                  _buildAppBadge(Icons.phone_android, 'EXPLORE IT ON', 'AppGallery'),
-                ],
-              ),
-            ],
+          child: SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: 24,
+              runSpacing: 24,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.start,
+              children: [
+                // Column 1: Customer Care
+                const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Customer Care', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF004D40))),
+                    SizedBox(height: 10),
+                    Text('Help Center\nHow to Buy\nCorporate & Bulk Purchasing\nReturns & Refunds\nElegant Marketplace Shop\nContact Us\nPurchase Protection', style: TextStyle(fontSize: 11, color: Colors.black87, height: 1.7)),
+                  ],
+                ),
+                // Column 2: Elegant Marketplace
+                const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Elegant Marketplace', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF004D40))),
+                    SizedBox(height: 10),
+                    Text('About Us\nDigital Payments\nTerms & Conditions\nPrivacy Policy\nNTN Number: 4012118-6\nSTRN Number: 1700401211818\nOnline Shopping App\nSell on Elegant Marketplace\nJoin Affiliate Program', style: TextStyle(fontSize: 11, color: Colors.black87, height: 1.7)),
+                  ],
+                ),
+                // Column 3: Happy Shopping App Download Badges
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(color: const Color(0xFF004D40).withOpacity(0.1), borderRadius: BorderRadius.circular(6)),
+                          child: const Icon(Icons.shopping_bag_outlined, color: Color(0xFF004D40), size: 24),
+                        ),
+                        const SizedBox(width: 8),
+                        const Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Happy Shopping', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFFFDB913))),
+                            Text('Download App', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF004D40))),
+                          ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    _buildAppBadge(Icons.apple, 'Available on the', 'App Store'),
+                    const SizedBox(height: 8),
+                    _buildAppBadge(Icons.play_arrow, 'ANDROID APP ON', 'Google Play'),
+                    const SizedBox(height: 8),
+                    _buildAppBadge(Icons.phone_android, 'EXPLORE IT ON', 'AppGallery'),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

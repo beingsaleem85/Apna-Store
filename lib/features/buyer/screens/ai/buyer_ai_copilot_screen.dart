@@ -66,7 +66,9 @@ class _BuyerAiCopilotScreenState extends State<BuyerAiCopilotScreen> {
           children: [
             Icon(Icons.smart_toy, color: Color(0xFFFDB913)),
             SizedBox(width: 8),
-            Text('AI Shopping Copilot & Pakistan Hub'),
+            Expanded(
+              child: Text('AI Shopping Copilot & Pakistan Hub', overflow: TextOverflow.ellipsis),
+            ),
           ],
         ),
         backgroundColor: const Color(0xFF004D40),
@@ -75,32 +77,45 @@ class _BuyerAiCopilotScreenState extends State<BuyerAiCopilotScreen> {
         children: [
           // Localization & City Banner
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             color: Colors.teal.shade50,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.location_on, color: Color(0xFF004D40), size: 18),
                     const SizedBox(width: 4),
-                    DropdownButton<String>(
-                      value: _selectedCity,
-                      underline: const SizedBox(),
-                      items: ['Lahore', 'Karachi', 'Islamabad', 'Peshawar', 'Quetta', 'Multan', 'Faisalabad']
-                          .map((c) => DropdownMenuItem(value: c, child: Text('City: $c', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold))))
-                          .toList(),
-                      onChanged: (val) => setState(() => _selectedCity = val!),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 165),
+                      child: DropdownButton<String>(
+                        value: _selectedCity,
+                        isExpanded: true,
+                        underline: const SizedBox(),
+                        items: ['Lahore', 'Karachi', 'Islamabad', 'Peshawar', 'Quetta', 'Multan', 'Faisalabad']
+                            .map((c) => DropdownMenuItem(value: c, child: Text('City: $c', overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold))))
+                            .toList(),
+                        onChanged: (val) => setState(() => _selectedCity = val!),
+                      ),
                     ),
                   ],
                 ),
-                DropdownButton<String>(
-                  value: _currentLanguage,
-                  underline: const SizedBox(),
-                  items: ['English', 'Urdu Script (اردو)', 'Roman Urdu']
-                      .map((lang) => DropdownMenuItem(value: lang, child: Text(lang, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold))))
-                      .toList(),
-                  onChanged: (val) => setState(() => _currentLanguage = val!),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 145),
+                  child: DropdownButton<String>(
+                    value: _currentLanguage,
+                    isExpanded: true,
+                    underline: const SizedBox(),
+                    items: ['English', 'Urdu Script (اردو)', 'Roman Urdu']
+                        .map((lang) => DropdownMenuItem(value: lang, child: Text(lang, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold))))
+                        .toList(),
+                    onChanged: (val) => setState(() => _currentLanguage = val!),
+                  ),
                 ),
               ],
             ),
@@ -108,14 +123,17 @@ class _BuyerAiCopilotScreenState extends State<BuyerAiCopilotScreen> {
 
           // Theme Switcher Ticker Bar
           Container(
-            height: 34,
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             color: Colors.amber.shade50,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(Icons.palette, size: 14, color: Colors.brown),
                 const SizedBox(width: 6),
-                Text('Active Theme: $_selectedTheme', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.brown)),
+                Flexible(
+                  child: Text('Active Theme: $_selectedTheme', overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.brown)),
+                ),
               ],
             ),
           ),

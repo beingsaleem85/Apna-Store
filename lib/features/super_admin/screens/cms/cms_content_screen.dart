@@ -654,13 +654,15 @@ class _CmsContentScreenState extends State<CmsContentScreen> with SingleTickerPr
 
             // 2-Column Responsive FAQ Grid Layout
             Expanded(
-              child: GridView.builder(
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 14,
-                  mainAxisSpacing: 14,
-                  mainAxisExtent: 150,
-                ),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return GridView.builder(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: constraints.maxWidth >= 650 ? 2 : 1,
+                      crossAxisSpacing: 14,
+                      mainAxisSpacing: 14,
+                      mainAxisExtent: 150,
+                    ),
                 itemCount: filteredFaqs.length,
                 itemBuilder: (context, index) {
                   final item = filteredFaqs[index];
@@ -715,8 +717,10 @@ class _CmsContentScreenState extends State<CmsContentScreen> with SingleTickerPr
                     ),
                   );
                 },
-              ),
-            ),
+              );
+            },
+          ),
+        ),
           ],
         ),
       ),
@@ -747,13 +751,15 @@ class _CmsContentScreenState extends State<CmsContentScreen> with SingleTickerPr
 
             // 2x2 Responsive Grid of Contact Channels
             Expanded(
-              child: GridView.builder(
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 14,
-                  mainAxisSpacing: 14,
-                  mainAxisExtent: 180,
-                ),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return GridView.builder(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: constraints.maxWidth >= 650 ? 2 : 1,
+                      crossAxisSpacing: 14,
+                      mainAxisSpacing: 14,
+                      mainAxisExtent: 180,
+                    ),
                 itemCount: _contacts.length,
                 itemBuilder: (context, index) {
                   final contact = _contacts[index];
@@ -807,6 +813,8 @@ class _CmsContentScreenState extends State<CmsContentScreen> with SingleTickerPr
                       ],
                     ),
                   );
+                },
+              );
                 },
               ),
             ),

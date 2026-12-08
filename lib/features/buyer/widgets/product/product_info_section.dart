@@ -72,30 +72,41 @@ class ProductInfoSection extends StatelessWidget {
           const SizedBox(height: 12),
 
           // Price Tag
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text('PKR ${product.price}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Color(0xFF0F172A))),
-              const SizedBox(width: 8),
               const Text('PKR 5,750', style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8), decoration: TextDecoration.lineThrough)),
             ],
           ),
           const SizedBox(height: 8),
 
           // Rating Row
-          Row(
-            children: const [
-              Icon(Icons.star, size: 14, color: Color(0xFFF59E0B)),
-              Icon(Icons.star, size: 14, color: Color(0xFFF59E0B)),
-              Icon(Icons.star, size: 14, color: Color(0xFFF59E0B)),
-              Icon(Icons.star, size: 14, color: Color(0xFFF59E0B)),
-              Icon(Icons.star, size: 14, color: Color(0xFFF59E0B)),
-              SizedBox(width: 4),
-              Text('(4.9)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-              Spacer(),
-              Text('305 Reviews', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
-            ],
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: const [
+                    Icon(Icons.star, size: 14, color: Color(0xFFF59E0B)),
+                    Icon(Icons.star, size: 14, color: Color(0xFFF59E0B)),
+                    Icon(Icons.star, size: 14, color: Color(0xFFF59E0B)),
+                    Icon(Icons.star, size: 14, color: Color(0xFFF59E0B)),
+                    Icon(Icons.star, size: 14, color: Color(0xFFF59E0B)),
+                    SizedBox(width: 4),
+                    Text('(4.9)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                  ],
+                ),
+                const Text('305 Reviews', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
           const Divider(color: Color(0xFFF1F5F9)),

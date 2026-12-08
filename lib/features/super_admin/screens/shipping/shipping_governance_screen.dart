@@ -514,13 +514,15 @@ class _ShippingGovernanceScreenState extends State<ShippingGovernanceScreen> wit
             const SizedBox(height: 16),
 
             Expanded(
-              child: GridView.builder(
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 14,
-                  mainAxisSpacing: 14,
-                  mainAxisExtent: 220,
-                ),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return GridView.builder(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: constraints.maxWidth >= 650 ? 2 : 1,
+                      crossAxisSpacing: 14,
+                      mainAxisSpacing: 14,
+                      mainAxisExtent: constraints.maxWidth < 450 ? 240 : 220,
+                    ),
                 itemCount: _couriers.length,
                 itemBuilder: (context, index) {
                   final courier = _couriers[index];
@@ -613,6 +615,8 @@ class _ShippingGovernanceScreenState extends State<ShippingGovernanceScreen> wit
                       ],
                     ),
                   );
+                },
+              );
                 },
               ),
             ),
@@ -831,7 +835,7 @@ class _ShippingGovernanceScreenState extends State<ShippingGovernanceScreen> wit
           ],
         ),
         content: SizedBox(
-          width: 440,
+          width: (MediaQuery.of(context).size.width - 64).clamp(260.0, 440.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -945,7 +949,7 @@ class _ShippingGovernanceScreenState extends State<ShippingGovernanceScreen> wit
             ],
           ),
           content: SizedBox(
-            width: 440,
+            width: (MediaQuery.of(context).size.width - 64).clamp(260.0, 440.0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [

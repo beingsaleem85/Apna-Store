@@ -119,22 +119,31 @@ class _BuyerCampaignVouchersScreenState extends State<BuyerCampaignVouchersScree
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Row(
-                          children: [
-                            Icon(Icons.bolt, color: Colors.red, size: 24),
-                            SizedBox(width: 6),
-                            Text('LIVE FLASH SALE', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.red)),
-                          ],
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(color: Colors.red.shade50, borderRadius: BorderRadius.circular(8)),
-                          child: const Text('⏰ Ends in 04h : 18m : 32s', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Colors.red)),
-                        ),
-                      ],
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.bolt, color: Colors.red, size: 24),
+                              SizedBox(width: 6),
+                              Flexible(
+                                child: Text('LIVE FLASH SALE', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.red)),
+                              ),
+                            ],
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(color: Colors.red.shade50, borderRadius: BorderRadius.circular(8)),
+                            child: const Text('⏰ Ends in 04h : 18m : 32s', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Colors.red)),
+                          ),
+                        ],
+                      ),
                     ),
                     const Divider(height: 20),
 
@@ -158,10 +167,12 @@ class _BuyerCampaignVouchersScreenState extends State<BuyerCampaignVouchersScree
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(d['title'] as String, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                                  Row(
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 2,
+                                    crossAxisAlignment: WrapCrossAlignment.center,
                                     children: [
                                       Text(d['price'] as String, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.red, fontSize: 13)),
-                                      const SizedBox(width: 8),
                                       Text(d['oldPrice'] as String, style: const TextStyle(decoration: TextDecoration.lineThrough, color: Colors.grey, fontSize: 11)),
                                     ],
                                   ),

@@ -680,7 +680,8 @@ class _SellerDashboardState extends State<SellerDashboard> {
                       goldColor: goldColor,
                     ),
                   ),
-                const VerticalDivider(thickness: 1, width: 1, color: Color(0xFFE2E8F0)),
+                if (isWeb)
+                  const VerticalDivider(thickness: 1, width: 1, color: Color(0xFFE2E8F0)),
                 Expanded(child: activeBody),
               ],
             ),

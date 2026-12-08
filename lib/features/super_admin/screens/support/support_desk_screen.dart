@@ -636,28 +636,34 @@ class _SupportDeskScreenState extends State<SupportDeskScreen> with SingleTicker
           child: const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Admin Standard Operating Procedures (SOPs) & Guides', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-                  Text('Official operational handbooks for customer returns, seller KYC verification, and payout troubleshooting.', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Admin Standard Operating Procedures (SOPs) & Guides', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                    SizedBox(height: 2),
+                    Text('Official operational handbooks for customer returns, seller KYC verification, and payout troubleshooting.', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                  ],
+                ),
               ),
+              SizedBox(width: 12),
               Icon(Icons.library_books_rounded, color: Color(0xFF2563EB), size: 24),
             ],
           ),
         ),
         const SizedBox(height: 16),
 
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: 16,
-            mainAxisSpacing: 16,
-            mainAxisExtent: 180,
-          ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            return GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: constraints.maxWidth >= 650 ? 2 : 1,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 16,
+                mainAxisExtent: constraints.maxWidth < 450 ? 200 : 180,
+              ),
           itemCount: _knowledgeBaseArticles.length,
           itemBuilder: (context, index) {
             final article = _knowledgeBaseArticles[index];
@@ -706,6 +712,8 @@ class _SupportDeskScreenState extends State<SupportDeskScreen> with SingleTicker
                 ),
               ),
             );
+          },
+        );
           },
         ),
       ],
@@ -812,7 +820,7 @@ class _SupportDeskScreenState extends State<SupportDeskScreen> with SingleTicker
             ],
           ),
           content: SizedBox(
-            width: 540,
+            width: (MediaQuery.of(context).size.width - 64).clamp(260.0, 540.0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -923,7 +931,7 @@ class _SupportDeskScreenState extends State<SupportDeskScreen> with SingleTicker
             ],
           ),
           content: SizedBox(
-            width: 500,
+            width: (MediaQuery.of(context).size.width - 64).clamp(260.0, 500.0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1052,7 +1060,7 @@ class _SupportDeskScreenState extends State<SupportDeskScreen> with SingleTicker
           ],
         ),
         content: SizedBox(
-          width: 500,
+          width: (MediaQuery.of(context).size.width - 64).clamp(260.0, 500.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

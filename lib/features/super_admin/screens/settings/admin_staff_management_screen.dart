@@ -1003,7 +1003,7 @@ class _AdminStaffManagementScreenState extends State<AdminStaffManagementScreen>
             ],
           ),
           content: SizedBox(
-            width: 460,
+            width: (MediaQuery.of(context).size.width - 64).clamp(260.0, 460.0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1092,7 +1092,7 @@ class _AdminStaffManagementScreenState extends State<AdminStaffManagementScreen>
             ],
           ),
           content: SizedBox(
-            width: 460,
+            width: (MediaQuery.of(context).size.width - 64).clamp(260.0, 460.0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1215,7 +1215,7 @@ class _AdminStaffManagementScreenState extends State<AdminStaffManagementScreen>
             ],
           ),
           content: SizedBox(
-            width: 540,
+            width: (MediaQuery.of(context).size.width - 64).clamp(260.0, 540.0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1337,7 +1337,7 @@ class _AdminStaffManagementScreenState extends State<AdminStaffManagementScreen>
             ],
           ),
           content: SizedBox(
-            width: 520,
+            width: (MediaQuery.of(context).size.width - 64).clamp(260.0, 520.0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1435,7 +1435,7 @@ class _AdminStaffManagementScreenState extends State<AdminStaffManagementScreen>
           ],
         ),
         content: SizedBox(
-          width: 520,
+          width: (MediaQuery.of(context).size.width - 64).clamp(260.0, 520.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1499,7 +1499,7 @@ class _AdminStaffManagementScreenState extends State<AdminStaffManagementScreen>
           ],
         ),
         content: SizedBox(
-          width: 440,
+          width: (MediaQuery.of(context).size.width - 64).clamp(260.0, 440.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

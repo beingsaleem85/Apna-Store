@@ -84,7 +84,9 @@ class _BuyerReturnsClaimsScreenState extends State<BuyerReturnsClaimsScreen> {
                       children: [
                         Icon(Icons.cancel, color: Colors.red),
                         SizedBox(width: 8),
-                        Text('1-Click Pre-Dispatch Cancellation', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                        Expanded(
+                          child: Text('1-Click Pre-Dispatch Cancellation', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 8),
@@ -126,8 +128,9 @@ class _BuyerReturnsClaimsScreenState extends State<BuyerReturnsClaimsScreen> {
                     const SizedBox(height: 6),
                     DropdownButtonFormField<String>(
                       value: _selectedReason,
+                      isExpanded: true,
                       decoration: const InputDecoration(border: OutlineInputBorder()),
-                      items: _returnReasons.map((r) => DropdownMenuItem(value: r, child: Text(r, style: const TextStyle(fontSize: 12)))).toList(),
+                      items: _returnReasons.map((r) => DropdownMenuItem(value: r, child: Text(r, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)))).toList(),
                       onChanged: (val) => setState(() => _selectedReason = val!),
                     ),
                     const SizedBox(height: 16),
@@ -179,7 +182,9 @@ class _BuyerReturnsClaimsScreenState extends State<BuyerReturnsClaimsScreen> {
                             children: [
                               Icon(Icons.cloud_upload, color: Color(0xFF004D40)),
                               SizedBox(width: 8),
-                              Text('Attach Photo & Unboxing Video Evidence', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                              Expanded(
+                                child: Text('Attach Photo & Unboxing Video Evidence', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 4),

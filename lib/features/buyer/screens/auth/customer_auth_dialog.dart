@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:apna_store/core/constants/app_breakpoints.dart';
 import 'package:apna_store/core/services/app_auth_provider.dart';
 import 'package:apna_store/core/services/app_state_provider.dart';
 
@@ -125,12 +126,13 @@ class _CustomerAuthDialogState extends State<CustomerAuthDialog> with SingleTick
     final state = Provider.of<AppStateProvider>(context, listen: false);
 
     return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       elevation: 12,
       backgroundColor: Colors.white,
       child: Container(
-        width: 440,
-        padding: const EdgeInsets.all(28),
+        width: AppBreakpoints.getResponsiveDialogWidth(context, defaultDesktopWidth: 440),
+        padding: EdgeInsets.all(AppBreakpoints.isMobile(context) ? 20 : 28),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,

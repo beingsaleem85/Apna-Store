@@ -56,27 +56,30 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
               child: Center(
                 child: Container(
                   constraints: const BoxConstraints(maxWidth: 1280),
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      InkWell(
-                        onTap: () => Navigator.pushNamed(context, '/seller/landing'),
-                        child: const Text('Sell on Platform', style: TextStyle(fontSize: 11, color: Color(0xFF475569))),
-                      ),
-                      const SizedBox(width: 16),
-                      InkWell(
-                        onTap: () => Navigator.pushNamed(context, '/buyer/chat-qa'),
-                        child: const Text('Help Center', style: TextStyle(fontSize: 11, color: Color(0xFF475569))),
-                      ),
-                      const SizedBox(width: 16),
-                      InkWell(
-                        onTap: () => Navigator.pushNamed(context, '/buyer/order-tracking'),
-                        child: const Text('Track Order', style: TextStyle(fontSize: 11, color: Color(0xFF475569))),
-                      ),
-                      const SizedBox(width: 16),
-                      const Text('English / اردو', style: TextStyle(fontSize: 11, color: Color(0xFF475569), fontWeight: FontWeight.bold)),
-                    ],
+                  padding: EdgeInsets.symmetric(horizontal: screenWidth < 600 ? 12 : 24, vertical: 8),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        InkWell(
+                          onTap: () => Navigator.pushNamed(context, '/seller/landing'),
+                          child: const Text('Sell on Platform', style: TextStyle(fontSize: 11, color: Color(0xFF475569))),
+                        ),
+                        const SizedBox(width: 16),
+                        InkWell(
+                          onTap: () => Navigator.pushNamed(context, '/buyer/chat-qa'),
+                          child: const Text('Help Center', style: TextStyle(fontSize: 11, color: Color(0xFF475569))),
+                        ),
+                        const SizedBox(width: 16),
+                        InkWell(
+                          onTap: () => Navigator.pushNamed(context, '/buyer/order-tracking'),
+                          child: const Text('Track Order', style: TextStyle(fontSize: 11, color: Color(0xFF475569))),
+                        ),
+                        const SizedBox(width: 16),
+                        const Text('English / اردو', style: TextStyle(fontSize: 11, color: Color(0xFF475569), fontWeight: FontWeight.bold)),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -86,17 +89,18 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
             Container(
               width: double.infinity,
               color: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 16),
+              padding: EdgeInsets.symmetric(vertical: screenWidth < 600 ? 12 : 16),
               child: Center(
                 child: Container(
                   constraints: const BoxConstraints(maxWidth: 1280),
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Row(
-                    children: [
-                      // Back Navigation Arrow Button
-                      IconButton(
+                  padding: EdgeInsets.symmetric(horizontal: screenWidth < 600 ? 12 : 24),
+                  child: Builder(
+                    builder: (context) {
+                      final backButton = IconButton(
                         icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF0F172A), size: 22),
                         tooltip: 'Back to Previous Page',
+                        constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                        padding: EdgeInsets.zero,
                         onPressed: () {
                           if (Navigator.canPop(context)) {
                             Navigator.pop(context);
@@ -104,89 +108,84 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                             Navigator.pushReplacementNamed(context, '/');
                           }
                         },
-                      ),
-                      const SizedBox(width: 8),
-
-                      // Brand Logo
-                      InkWell(
+                      );
+                      final brandLogoContent = InkWell(
                         onTap: () => Navigator.pushReplacementNamed(context, '/'),
                         child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Container(
-                              width: 38,
-                              height: 38,
+                              width: screenWidth < 400 ? 32 : 38,
+                              height: screenWidth < 400 ? 32 : 38,
                               decoration: BoxDecoration(
                                 color: const Color(0xFF059669),
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: const Icon(Icons.grid_view_rounded, color: Colors.white, size: 22),
+                              child: Icon(Icons.grid_view_rounded, color: Colors.white, size: screenWidth < 400 ? 18 : 22),
                             ),
-                            const SizedBox(width: 10),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: const [
-                                Text('Elegant', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Color(0xFF0F172A), height: 1.0)),
-                                Text('Marketplace', style: TextStyle(fontSize: 11, color: Color(0xFF64748B), fontWeight: FontWeight.w500)),
-                              ],
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Elegant', overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: screenWidth < 400 ? 16 : 20, fontWeight: FontWeight.w900, color: const Color(0xFF0F172A), height: 1.0)),
+                                  const Text('Marketplace', overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: Color(0xFF64748B), fontWeight: FontWeight.w500)),
+                                ],
+                              ),
                             ),
                           ],
                         ),
-                      ),
-                      const SizedBox(width: 24),
-
-                      // Integrated Search Group
-                      Expanded(
-                        child: Center(
-                          child: Container(
-                            constraints: const BoxConstraints(maxWidth: 580),
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: const Color(0xFFCBD5E1)),
-                            ),
-                            child: Row(
-                              children: [
-                                const Expanded(
-                                  child: TextField(
-                                    decoration: InputDecoration(
-                                      hintText: 'Search products...',
-                                      hintStyle: TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
-                                      border: InputBorder.none,
-                                      contentPadding: EdgeInsets.symmetric(horizontal: 16),
-                                    ),
-                                  ),
-                                ),
-                                Container(
-                                  width: 44,
-                                  height: 44,
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFF0F172A),
-                                    borderRadius: BorderRadius.horizontal(right: Radius.circular(7)),
-                                  ),
-                                  child: const Icon(Icons.search, color: Colors.white, size: 18),
-                                ),
-                              ],
-                            ),
-                          ),
+                      );
+                      final brandLogo = screenWidth < 760 ? Flexible(child: brandLogoContent) : brandLogoContent;
+                      final searchBox = Container(
+                        constraints: const BoxConstraints(maxWidth: 580),
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFFCBD5E1)),
                         ),
-                      ),
-                      const SizedBox(width: 32),
-
-                      // Right Header Utilities
-                      Row(
+                        child: Row(
+                          children: [
+                            const Expanded(
+                              child: TextField(
+                                decoration: InputDecoration(
+                                  hintText: 'Search products...',
+                                  hintStyle: TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
+                                  border: InputBorder.none,
+                                  contentPadding: EdgeInsets.symmetric(horizontal: 16),
+                                ),
+                              ),
+                            ),
+                            Container(
+                              width: 44,
+                              height: 44,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFF0F172A),
+                                borderRadius: BorderRadius.horizontal(right: Radius.circular(7)),
+                              ),
+                              child: const Icon(Icons.search, color: Colors.white, size: 18),
+                            ),
+                          ],
+                        ),
+                      );
+                      final rightActions = Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           InkWell(
                             onTap: () => Navigator.pushNamed(context, '/buyer/wishlist'),
                             child: Row(
-                              children: const [
-                                Icon(Icons.favorite_border, size: 20, color: Color(0xFF334155)),
-                                SizedBox(width: 6),
-                                Text('Wishlist', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF334155))),
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.favorite_border, size: 20, color: Color(0xFF334155)),
+                                if (screenWidth >= 420) ...[
+                                  const SizedBox(width: 6),
+                                  const Text('Wishlist', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF334155))),
+                                ],
                               ],
                             ),
                           ),
-                          const SizedBox(width: 24),
+                          SizedBox(width: screenWidth < 600 ? 14 : 24),
                           InkWell(
                             onTap: () => Navigator.pushNamed(context, '/buyer/cart'),
                             child: Stack(
@@ -208,7 +207,7 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                               ],
                             ),
                           ),
-                          const SizedBox(width: 24),
+                          SizedBox(width: screenWidth < 600 ? 14 : 24),
                           InkWell(
                             onTap: () => Navigator.pushNamed(context, '/buyer'),
                             child: Container(
@@ -218,8 +217,38 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                             ),
                           ),
                         ],
-                      ),
-                    ],
+                      );
+
+                      if (screenWidth < 760) {
+                        return Column(
+                          children: [
+                            Row(
+                              children: [
+                                backButton,
+                                const SizedBox(width: 4),
+                                brandLogo,
+                                const SizedBox(width: 8),
+                                rightActions,
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            searchBox,
+                          ],
+                        );
+                      }
+
+                      return Row(
+                        children: [
+                          backButton,
+                          const SizedBox(width: 8),
+                          brandLogo,
+                          const SizedBox(width: 24),
+                          Expanded(child: Center(child: searchBox)),
+                          const SizedBox(width: 32),
+                          rightActions,
+                        ],
+                      );
+                    },
                   ),
                 ),
               ),
@@ -233,18 +262,21 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
               child: Center(
                 child: Container(
                   constraints: const BoxConstraints(maxWidth: 1280),
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Row(
-                    children: [
-                      _buildNavCategoryItem('Mobiles', catName),
-                      _buildNavCategoryItem('Electronics', catName),
-                      _buildNavCategoryItem('Fashion', catName),
-                      _buildNavCategoryItem('Home', catName),
-                      _buildNavCategoryItem('Beauty', catName),
-                      _buildNavCategoryItem('Grocery', catName),
-                      _buildNavCategoryItem('Sports', catName),
-                      _buildNavCategoryItem('Automotive', catName),
-                    ],
+                  padding: EdgeInsets.symmetric(horizontal: screenWidth < 600 ? 12 : 24),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _buildNavCategoryItem('Mobiles', catName),
+                        _buildNavCategoryItem('Electronics', catName),
+                        _buildNavCategoryItem('Fashion', catName),
+                        _buildNavCategoryItem('Home', catName),
+                        _buildNavCategoryItem('Beauty', catName),
+                        _buildNavCategoryItem('Grocery', catName),
+                        _buildNavCategoryItem('Sports', catName),
+                        _buildNavCategoryItem('Automotive', catName),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -258,22 +290,25 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
               child: Center(
                 child: Container(
                   constraints: const BoxConstraints(maxWidth: 1280),
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Row(
-                    children: [
-                      InkWell(
-                        onTap: () => Navigator.pushNamed(context, '/buyer'),
-                        child: const Text('Home', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-                      ),
-                      const SizedBox(width: 6),
-                      const Icon(Icons.chevron_right, size: 14, color: Color(0xFF94A3B8)),
-                      const SizedBox(width: 6),
-                      Text(catName, style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-                      const SizedBox(width: 6),
-                      const Icon(Icons.chevron_right, size: 14, color: Color(0xFF94A3B8)),
-                      const SizedBox(width: 6),
-                      Text(catName, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-                    ],
+                  padding: EdgeInsets.symmetric(horizontal: screenWidth < 600 ? 12 : 24),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        InkWell(
+                          onTap: () => Navigator.pushNamed(context, '/buyer'),
+                          child: const Text('Home', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                        ),
+                        const SizedBox(width: 6),
+                        const Icon(Icons.chevron_right, size: 14, color: Color(0xFF94A3B8)),
+                        const SizedBox(width: 6),
+                        Text(catName, style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                        const SizedBox(width: 6),
+                        const Icon(Icons.chevron_right, size: 14, color: Color(0xFF94A3B8)),
+                        const SizedBox(width: 6),
+                        Text(catName, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -283,12 +318,13 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
             Center(
               child: Container(
                 constraints: const BoxConstraints(maxWidth: 1280),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Left Sidebar Panel (Fixed ~240px width)
-                    SizedBox(
+                padding: EdgeInsets.symmetric(
+                  horizontal: screenWidth < 600 ? 12 : 24,
+                  vertical: screenWidth < 600 ? 16 : 24,
+                ),
+                child: Builder(
+                  builder: (context) {
+                    final sidebarContent = SizedBox(
                       width: 230,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -320,82 +356,143 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                           _buildFilterCheckbox('Prospietc Offirts'),
                         ],
                       ),
-                    ),
-                    const SizedBox(width: 24),
+                    );
 
-                    // Right Main Product Listing Area
-                    Expanded(
-                      child: Column(
-                        children: [
-                          // Header: Product Listing Title & Sort Navigation
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                'Product Listing (${categoryProducts.length})',
-                                style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
-                              ),
-                              Row(
-                                children: [
-                                  const Text('Sort by: ', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-                                  const SizedBox(width: 4),
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        IconButton(
-                                          icon: const Icon(Icons.chevron_left, size: 16),
-                                          onPressed: () {},
-                                          constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-                                          padding: EdgeInsets.zero,
-                                        ),
-                                        Container(width: 1, height: 16, color: const Color(0xFFE2E8F0)),
-                                        IconButton(
-                                          icon: const Icon(Icons.chevron_right, size: 16),
-                                          onPressed: () {},
-                                          constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-                                          padding: EdgeInsets.zero,
-                                        ),
-                                      ],
-                                    ),
+                    final gridCols = screenWidth >= 950 ? 4 : (screenWidth >= 600 ? 3 : 2);
+                    final gridRatio = screenWidth < 380 ? 0.50 : (screenWidth < 600 ? 0.56 : 0.62);
+
+                    final listingArea = Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (screenWidth < 850) ...[
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: ['Mobiles', 'Electronics', 'Fashion', 'Home', 'Beauty', 'Grocery', 'Sports', 'Automotive', 'More'].map((cat) {
+                                final isSelected = cat.toLowerCase() == catName.toLowerCase();
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: ChoiceChip(
+                                    label: Text(cat, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isSelected ? Colors.white : const Color(0xFF334155))),
+                                    selected: isSelected,
+                                    selectedColor: const Color(0xFF0F172A),
+                                    backgroundColor: const Color(0xFFF8FAFC),
+                                    onSelected: (_) => Navigator.pushReplacementNamed(context, '/category', arguments: cat),
                                   ),
-                                ],
-                              ),
-                            ],
+                                );
+                              }).toList(),
+                            ),
                           ),
-                          const SizedBox(height: 20),
-
-                          // 4-Column Responsive Grid
-                          categoryProducts.isEmpty
-                              ? Container(
-                                  height: 300,
-                                  alignment: Alignment.center,
-                                  child: Text('No products available under "$catName"', style: const TextStyle(color: Color(0xFF64748B))),
-                                )
-                              : GridView.builder(
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 4,
-                                    crossAxisSpacing: 16,
-                                    mainAxisSpacing: 16,
-                                    childAspectRatio: 0.62,
+                          const SizedBox(height: 8),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: _activeFilters.keys.map((label) {
+                                final isChecked = _activeFilters[label] ?? false;
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: FilterChip(
+                                    label: Text(label, style: const TextStyle(fontSize: 11)),
+                                    selected: isChecked,
+                                    selectedColor: const Color(0xFFECFDF5),
+                                    checkmarkColor: const Color(0xFF059669),
+                                    onSelected: (v) => setState(() => _activeFilters[label] = v),
                                   ),
-                                  itemCount: categoryProducts.length,
-                                  itemBuilder: (context, index) {
-                                    final prod = index < categoryProducts.length
-                                        ? categoryProducts[index]
-                                        : null;
-                                    return _buildListingProductCard(index, prod, catName);
-                                  },
-                                ),
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
                         ],
-                      ),
-                    ),
-                  ],
+                        // Header: Product Listing Title & Sort Navigation
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 8,
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              'Product Listing (${categoryProducts.length})',
+                              style: TextStyle(
+                                fontSize: screenWidth < 600 ? 20 : 26,
+                                fontWeight: FontWeight.bold,
+                                color: const Color(0xFF0F172A),
+                              ),
+                            ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Text('Sort by: ', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                                const SizedBox(width: 4),
+                                Container(
+                                  decoration: BoxDecoration(
+                                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      IconButton(
+                                        icon: const Icon(Icons.chevron_left, size: 16),
+                                        onPressed: () {},
+                                        constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                                        padding: EdgeInsets.zero,
+                                      ),
+                                      Container(width: 1, height: 16, color: const Color(0xFFE2E8F0)),
+                                      IconButton(
+                                        icon: const Icon(Icons.chevron_right, size: 16),
+                                        onPressed: () {},
+                                        constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                                        padding: EdgeInsets.zero,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 20),
+
+                        // Responsive Grid
+                        categoryProducts.isEmpty
+                            ? Container(
+                                height: 300,
+                                alignment: Alignment.center,
+                                child: Text('No products available under "$catName"', style: const TextStyle(color: Color(0xFF64748B))),
+                              )
+                            : GridView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: gridCols,
+                                  crossAxisSpacing: screenWidth < 600 ? 10 : 16,
+                                  mainAxisSpacing: screenWidth < 600 ? 10 : 16,
+                                  childAspectRatio: gridRatio,
+                                ),
+                                itemCount: categoryProducts.length,
+                                itemBuilder: (context, index) {
+                                  final prod = index < categoryProducts.length
+                                      ? categoryProducts[index]
+                                      : null;
+                                  return _buildListingProductCard(index, prod, catName);
+                                },
+                              ),
+                      ],
+                    );
+
+                    if (screenWidth < 850) {
+                      return listingArea;
+                    }
+
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        sidebarContent,
+                        const SizedBox(width: 24),
+                        Expanded(child: listingArea),
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
@@ -492,7 +589,9 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            Text(title, style: const TextStyle(fontSize: 12, color: Color(0xFF475569))),
+            Expanded(
+              child: Text(title, style: const TextStyle(fontSize: 12, color: Color(0xFF475569))),
+            ),
           ],
         ),
       ),
@@ -651,50 +750,106 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
-                        Text('Customer Care', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
-                        SizedBox(height: 12),
-                        Text('Help Center\nHow to Buy\nCorporate & Bulk Purchasing\nReturns & Refunds\nContact Us', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11, height: 1.8)),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  if (constraints.maxWidth < 700) {
+                    return Wrap(
+                      spacing: 24,
+                      runSpacing: 20,
+                      children: [
+                        SizedBox(
+                          width: (constraints.maxWidth - 24).clamp(160, 260),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: const [
+                              Text('Customer Care', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+                              SizedBox(height: 12),
+                              Text('Help Center\nHow to Buy\nCorporate & Bulk Purchasing\nReturns & Refunds\nContact Us', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11, height: 1.8)),
+                            ],
+                          ),
+                        ),
+                        SizedBox(
+                          width: (constraints.maxWidth - 24).clamp(160, 260),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: const [
+                              Text('Elegant Marketplace', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+                              SizedBox(height: 12),
+                              Text('About Us\nDigital Payments\nElegant Marketplace Card\nBlogs & News\nTerms & Conditions', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11, height: 1.8)),
+                            ],
+                          ),
+                        ),
+                        SizedBox(
+                          width: (constraints.maxWidth - 24).clamp(160, 260),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: const [
+                              Text('Sell On Elegant Marketplace', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+                              SizedBox(height: 12),
+                              Text('Seller Registration\nSeller University\nSell on Global Market\nCode of Conduct', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11, height: 1.8)),
+                            ],
+                          ),
+                        ),
+                        SizedBox(
+                          width: (constraints.maxWidth - 24).clamp(160, 260),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: const [
+                              Text('Payment & Delivery', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+                              SizedBox(height: 12),
+                              Text('VISA / MasterCard / EasyPaisa / JazzCash / COD Supported nationwide', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11, height: 1.6)),
+                            ],
+                          ),
+                        ),
                       ],
-                    ),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
-                        Text('Elegant Marketplace', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
-                        SizedBox(height: 12),
-                        Text('About Us\nDigital Payments\nElegant Marketplace Card\nBlogs & News\nTerms & Conditions', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11, height: 1.8)),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
-                        Text('Sell On Elegant Marketplace', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
-                        SizedBox(height: 12),
-                        Text('Seller Registration\nSeller University\nSell on Global Market\nCode of Conduct', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11, height: 1.8)),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
-                        Text('Payment & Delivery', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
-                        SizedBox(height: 12),
-                        Text('VISA / MasterCard / EasyPaisa / JazzCash / COD Supported nationwide', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11, height: 1.6)),
-                      ],
-                    ),
-                  ),
-                ],
+                    );
+                  }
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: const [
+                            Text('Customer Care', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+                            SizedBox(height: 12),
+                            Text('Help Center\nHow to Buy\nCorporate & Bulk Purchasing\nReturns & Refunds\nContact Us', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11, height: 1.8)),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: const [
+                            Text('Elegant Marketplace', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+                            SizedBox(height: 12),
+                            Text('About Us\nDigital Payments\nElegant Marketplace Card\nBlogs & News\nTerms & Conditions', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11, height: 1.8)),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: const [
+                            Text('Sell On Elegant Marketplace', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+                            SizedBox(height: 12),
+                            Text('Seller Registration\nSeller University\nSell on Global Market\nCode of Conduct', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11, height: 1.8)),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: const [
+                            Text('Payment & Delivery', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+                            SizedBox(height: 12),
+                            Text('VISA / MasterCard / EasyPaisa / JazzCash / COD Supported nationwide', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11, height: 1.6)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 30),
               const Divider(color: Color(0xFF334155)),

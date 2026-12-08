@@ -1063,7 +1063,7 @@ class _PromotionsCmsScreenState extends State<PromotionsCmsScreen> with SingleTi
               ],
             ),
             content: SizedBox(
-              width: 520,
+              width: (MediaQuery.of(context).size.width - 64).clamp(260.0, 520.0),
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -1256,7 +1256,7 @@ class _PromotionsCmsScreenState extends State<PromotionsCmsScreen> with SingleTi
               ],
             ),
             content: SizedBox(
-              width: 480,
+              width: (MediaQuery.of(context).size.width - 64).clamp(260.0, 480.0),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,

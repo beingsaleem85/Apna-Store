@@ -20,7 +20,10 @@ class CheckoutPriceBreakdown extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(fontSize: 13, color: isBold ? const Color(0xFF0F172A) : const Color(0xFF64748B), fontWeight: isBold ? FontWeight.bold : FontWeight.normal)),
+          Expanded(
+            child: Text(label, style: TextStyle(fontSize: 13, color: isBold ? const Color(0xFF0F172A) : const Color(0xFF64748B), fontWeight: isBold ? FontWeight.bold : FontWeight.normal)),
+          ),
+          const SizedBox(width: 8),
           Text(value, style: TextStyle(fontSize: isBold ? 16 : 13, color: color ?? (isBold ? const Color(0xFF0F172A) : const Color(0xFF0F172A)), fontWeight: isBold ? FontWeight.w900 : FontWeight.bold)),
         ],
       ),

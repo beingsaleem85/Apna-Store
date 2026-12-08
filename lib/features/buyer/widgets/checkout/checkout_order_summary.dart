@@ -23,12 +23,18 @@ class CheckoutOrderSummary extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text('2. Order Review & Items', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-              Text('${uniqueProducts.length} unique item(s)', style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-            ],
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                const Text('2. Order Review & Items', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                Text('${uniqueProducts.length} unique item(s)', style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
 

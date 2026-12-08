@@ -108,7 +108,7 @@ class _BuyerWishlistGiftingScreenState extends State<BuyerWishlistGiftingScreen>
                 indicatorWeight: 3,
                 labelColor: Colors.white,
                 unselectedLabelColor: Colors.white70,
-                isScrollable: false,
+                isScrollable: MediaQuery.of(context).size.width < 600,
                 tabs: const [
                   Tab(text: 'Wishlist Boards'),
                   Tab(text: 'Gift Packaging'),
@@ -134,8 +134,11 @@ class _BuyerWishlistGiftingScreenState extends State<BuyerWishlistGiftingScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text('Saved Wishlist Items (${items.length})', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                         ElevatedButton.icon(

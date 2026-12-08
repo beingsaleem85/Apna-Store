@@ -74,6 +74,7 @@ class _BuyerB2bDigitalScreenState extends State<BuyerB2bDigitalScreen> with Sing
         backgroundColor: const Color(0xFF004D40),
         bottom: TabBar(
           controller: _tabController,
+          isScrollable: MediaQuery.of(context).size.width < 480,
           indicatorColor: const Color(0xFFFDB913),
           labelColor: Colors.white,
           tabs: const [
@@ -104,7 +105,9 @@ class _BuyerB2bDigitalScreenState extends State<BuyerB2bDigitalScreen> with Sing
                           children: [
                             Icon(Icons.inventory, color: Color(0xFF004D40)),
                             SizedBox(width: 8),
-                            Text('Wholesale Volume Tier Pricing Calculator', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF004D40))),
+                            Expanded(
+                              child: Text('Wholesale Volume Tier Pricing Calculator', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF004D40))),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 12),

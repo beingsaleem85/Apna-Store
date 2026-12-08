@@ -47,10 +47,11 @@ class _AllRecommendedScreenState extends State<AllRecommendedScreen> {
           Container(
             width: double.infinity,
             color: brandGreen,
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: const Center(
               child: Text(
                 'EXCLUSIVE CAMPAIGN LIVE - SHOP VERIFIED LOCAL SELLERS NATIONWIDE!',
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
@@ -74,11 +75,17 @@ class _AllRecommendedScreenState extends State<AllRecommendedScreen> {
                   Center(
                     child: Container(
                       constraints: const BoxConstraints(maxWidth: 1680),
-                      padding: const EdgeInsets.only(left: 24, right: 24, top: 20, bottom: 8),
+                      padding: EdgeInsets.only(
+                        left: screenWidth < 600 ? 12 : 24,
+                        right: screenWidth < 600 ? 12 : 24,
+                        top: 20,
+                        bottom: 8,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
+                          Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               TextButton(
                                 onPressed: () => Navigator.pop(context),
@@ -94,25 +101,31 @@ class _AllRecommendedScreenState extends State<AllRecommendedScreen> {
                             ],
                           ),
                           const SizedBox(height: 16),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Text(
-                                'Recommended For You',
-                                style: TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF1E293B),
+                          SizedBox(
+                            width: double.infinity,
+                            child: Wrap(
+                              spacing: 12,
+                              runSpacing: 6,
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  'Recommended For You',
+                                  style: TextStyle(
+                                    fontSize: screenWidth < 600 ? 20 : 24,
+                                    fontWeight: FontWeight.bold,
+                                    color: const Color(0xFF1E293B),
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                '${allRecommended.length} Items Found',
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: Color(0xFF64748B),
+                                Text(
+                                  '${allRecommended.length} Items Found',
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    color: Color(0xFF64748B),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -123,7 +136,7 @@ class _AllRecommendedScreenState extends State<AllRecommendedScreen> {
                   Center(
                     child: Container(
                       constraints: const BoxConstraints(maxWidth: 1680),
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                      padding: EdgeInsets.symmetric(horizontal: screenWidth < 600 ? 12 : 24, vertical: 16),
                       child: allRecommended.isEmpty
                           ? const Center(
                               child: Padding(
@@ -143,9 +156,11 @@ class _AllRecommendedScreenState extends State<AllRecommendedScreen> {
                                     : (screenWidth > 1000
                                         ? 5
                                         : (screenWidth > 600 ? 4 : 2)),
-                                crossAxisSpacing: 16,
-                                mainAxisSpacing: 16,
-                                childAspectRatio: 0.85,
+                                crossAxisSpacing: screenWidth < 600 ? 10 : 16,
+                                mainAxisSpacing: screenWidth < 600 ? 10 : 16,
+                                childAspectRatio: screenWidth < 380
+                                    ? 0.54
+                                    : (screenWidth < 600 ? 0.62 : 0.85),
                               ),
                               itemCount: allRecommended.length,
                               itemBuilder: (context, index) {
@@ -188,206 +203,191 @@ class _AllRecommendedScreenState extends State<AllRecommendedScreen> {
 
   // Replicated Header
   Widget _buildHeader(BuildContext context, AppStateProvider state, Color brandGreen, double screenWidth) {
-    return Container(
-      width: double.infinity,
-      color: brandGreen,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+    final isCompact = screenWidth < 800;
+    final logoWidget = InkWell(
+      onTap: () {
+        Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
+      },
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // Logo
-          InkWell(
-            onTap: () {
-              Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
-            },
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: const BoxDecoration(
-                    color: Colors.white24,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.storefront, color: Colors.white, size: 20),
-                ),
-                const SizedBox(width: 10),
-                const Text(
-                  'Elegant Marketplace',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-              ],
+          Container(
+            width: screenWidth < 400 ? 34 : 40,
+            height: screenWidth < 400 ? 34 : 40,
+            decoration: const BoxDecoration(
+              color: Colors.white24,
+              shape: BoxShape.circle,
             ),
+            child: Icon(Icons.storefront, color: Colors.white, size: screenWidth < 400 ? 18 : 20),
           ),
-
-          // Centered Search Bar
-          if (screenWidth > 950) ...[
-            const Spacer(),
-            SizedBox(
-              width: 700,
-              child: Container(
-                height: 40,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _searchController,
-                        style: const TextStyle(color: Color(0xFF1E293B)),
-                        decoration: const InputDecoration(
-                          hintText: 'Search products, brands and categories...',
-                          hintStyle: TextStyle(color: Colors.black38, fontSize: 13),
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        ),
-                        onChanged: (val) {
-                          setState(() {
-                            _searchQuery = val;
-                          });
-                        },
-                      ),
-                    ),
-                    Container(
-                      height: double.infinity,
-                      width: 50,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFFDB913),
-                        borderRadius: BorderRadius.horizontal(right: Radius.circular(8)),
-                      ),
-                      child: IconButton(
-                        icon: const Icon(Icons.search, color: Colors.black, size: 18),
-                        onPressed: () {},
-                      ),
-                    ),
-                  ],
-                ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              'Elegant Marketplace',
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: screenWidth < 400 ? 15 : 20,
+                fontWeight: FontWeight.bold,
+                letterSpacing: screenWidth < 400 ? 0.4 : 1.2,
               ),
             ),
-            const Spacer(),
-          ] else ...[
-            const SizedBox(width: 16),
-            Expanded(
-              child: Container(
-                height: 40,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _searchController,
-                        style: const TextStyle(color: Color(0xFF1E293B)),
-                        decoration: const InputDecoration(
-                          hintText: 'Search in Recommended...',
-                          hintStyle: TextStyle(color: Colors.black38, fontSize: 13),
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                        ),
-                        onChanged: (val) {
-                          setState(() {
-                            _searchQuery = val;
-                          });
-                        },
-                      ),
-                    ),
-                    Container(
-                      height: double.infinity,
-                      width: 45,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFFDB913),
-                        borderRadius: BorderRadius.horizontal(right: Radius.circular(8)),
-                      ),
-                      child: IconButton(
-                        icon: const Icon(Icons.search, color: Colors.black, size: 16),
-                        onPressed: () {},
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(width: 16),
-          ],
-
-          // Icons Section
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                icon: const Icon(Icons.favorite_border, color: Colors.white),
-                onPressed: () {
-                  if (!state.isCustomerLoggedIn) {
-                    showCustomerAuthDialog(context, onAuthSuccess: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Wishlist: ${state.wishlistProducts.length} items')),
-                      );
-                    });
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Wishlist: ${state.wishlistProducts.length} items')),
-                    );
-                  }
-                },
-              ),
-              const SizedBox(width: 8),
-              Stack(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.shopping_cart_outlined, color: Colors.white),
-                    onPressed: () {
-                      if (!state.isCustomerLoggedIn) {
-                        showCustomerAuthDialog(context, onAuthSuccess: () {
-                          _showCartBottomSheet(context, brandGreen);
-                        });
-                      } else {
-                        _showCartBottomSheet(context, brandGreen);
-                      }
-                    },
-                  ),
-                  Positioned(
-                    right: 4,
-                    top: 4,
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFFDB913),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text(
-                        '${state.cartProducts.length}',
-                        style: const TextStyle(color: Colors.black, fontSize: 8, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(width: 8),
-              IconButton(
-                icon: const Icon(Icons.person_outline, color: Colors.white),
-                onPressed: () {
-                  if (!state.isCustomerLoggedIn) {
-                    showCustomerAuthDialog(context, onAuthSuccess: () {
-                      Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
-                    });
-                  } else {
-                    Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
-                  }
-                },
-              ),
-            ],
           ),
         ],
       ),
+    );
+
+    final searchBarWidget = Container(
+      height: 40,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: _searchController,
+              style: const TextStyle(color: Color(0xFF1E293B)),
+              decoration: InputDecoration(
+                hintText: isCompact ? 'Search in Recommended...' : 'Search products, brands and categories...',
+                hintStyle: const TextStyle(color: Colors.black38, fontSize: 13),
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              ),
+              onChanged: (val) {
+                setState(() {
+                  _searchQuery = val;
+                });
+              },
+            ),
+          ),
+          Container(
+            height: double.infinity,
+            width: isCompact ? 45 : 50,
+            decoration: const BoxDecoration(
+              color: Color(0xFFFDB913),
+              borderRadius: BorderRadius.horizontal(right: Radius.circular(8)),
+            ),
+            child: IconButton(
+              icon: Icon(Icons.search, color: Colors.black, size: isCompact ? 16 : 18),
+              onPressed: () {},
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final iconsWidget = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          icon: const Icon(Icons.favorite_border, color: Colors.white, size: 22),
+          constraints: isCompact ? const BoxConstraints(minWidth: 36, minHeight: 36) : null,
+          padding: isCompact ? EdgeInsets.zero : const EdgeInsets.all(8),
+          onPressed: () {
+            if (!state.isCustomerLoggedIn) {
+              showCustomerAuthDialog(context, onAuthSuccess: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Wishlist: ${state.wishlistProducts.length} items')),
+                );
+              });
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Wishlist: ${state.wishlistProducts.length} items')),
+              );
+            }
+          },
+        ),
+        SizedBox(width: isCompact ? 4 : 8),
+        Stack(
+          children: [
+            IconButton(
+              icon: const Icon(Icons.shopping_cart_outlined, color: Colors.white, size: 22),
+              constraints: isCompact ? const BoxConstraints(minWidth: 36, minHeight: 36) : null,
+              padding: isCompact ? EdgeInsets.zero : const EdgeInsets.all(8),
+              onPressed: () {
+                if (!state.isCustomerLoggedIn) {
+                  showCustomerAuthDialog(context, onAuthSuccess: () {
+                    _showCartBottomSheet(context, brandGreen);
+                  });
+                } else {
+                  _showCartBottomSheet(context, brandGreen);
+                }
+              },
+            ),
+            Positioned(
+              right: isCompact ? 0 : 4,
+              top: isCompact ? 0 : 4,
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFDB913),
+                  shape: BoxShape.circle,
+                ),
+                child: Text(
+                  '${state.cartProducts.length}',
+                  style: const TextStyle(color: Colors.black, fontSize: 8, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(width: isCompact ? 4 : 8),
+        IconButton(
+          icon: const Icon(Icons.person_outline, color: Colors.white, size: 22),
+          constraints: isCompact ? const BoxConstraints(minWidth: 36, minHeight: 36) : null,
+          padding: isCompact ? EdgeInsets.zero : const EdgeInsets.all(8),
+          onPressed: () {
+            if (!state.isCustomerLoggedIn) {
+              showCustomerAuthDialog(context, onAuthSuccess: () {
+                Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
+              });
+            } else {
+              Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
+            }
+          },
+        ),
+      ],
+    );
+
+    return Container(
+      width: double.infinity,
+      color: brandGreen,
+      padding: EdgeInsets.symmetric(
+        horizontal: screenWidth < 600 ? 12 : 24,
+        vertical: 12,
+      ),
+      child: isCompact
+          ? Column(
+              children: [
+                Row(
+                  children: [
+                    Flexible(child: logoWidget),
+                    const SizedBox(width: 8),
+                    iconsWidget,
+                  ],
+                ),
+                const SizedBox(height: 10),
+                searchBarWidget,
+              ],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                logoWidget,
+                if (screenWidth > 950) ...[
+                  const Spacer(),
+                  SizedBox(width: (screenWidth - 420).clamp(320.0, 700.0), child: searchBarWidget),
+                  const Spacer(),
+                ] else ...[
+                  const SizedBox(width: 16),
+                  Expanded(child: searchBarWidget),
+                  const SizedBox(width: 16),
+                ],
+                iconsWidget,
+              ],
+            ),
     );
   }
 

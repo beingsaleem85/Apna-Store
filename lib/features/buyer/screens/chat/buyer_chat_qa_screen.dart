@@ -241,12 +241,14 @@ class _BuyerChatQaScreenState extends State<BuyerChatQaScreen> with SingleTicker
                 child: Icon(Icons.store, size: 18, color: Colors.white),
               ),
               const SizedBox(width: 10),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(_sellerStoreName, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white)),
-                  const Text('Verified Merchant Direct Chat', style: TextStyle(fontSize: 10, color: Colors.white70)),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(_sellerStoreName, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white)),
+                    const Text('Verified Merchant Direct Chat', overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: Colors.white70)),
+                  ],
+                ),
               ),
             ],
           ),
@@ -258,6 +260,7 @@ class _BuyerChatQaScreenState extends State<BuyerChatQaScreen> with SingleTicker
               constraints: const BoxConstraints(maxWidth: 1000),
               child: TabBar(
                 controller: _tabController,
+                isScrollable: MediaQuery.of(context).size.width < 480,
                 indicatorColor: const Color(0xFFFDB913),
                 labelColor: Colors.white,
                 unselectedLabelColor: Colors.white70,

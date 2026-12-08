@@ -1446,7 +1446,7 @@ class _FraudSecurityScreenState extends State<FraudSecurityScreen> with SingleTi
           ],
         ),
         content: SizedBox(
-          width: 520,
+          width: (MediaQuery.of(context).size.width - 64).clamp(260.0, 520.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1632,7 +1632,7 @@ class _FraudSecurityScreenState extends State<FraudSecurityScreen> with SingleTi
             ],
           ),
           content: SizedBox(
-            width: 450,
+            width: (MediaQuery.of(context).size.width - 64).clamp(260.0, 450.0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1753,8 +1753,8 @@ class _FraudSecurityScreenState extends State<FraudSecurityScreen> with SingleTi
             Text('Emergency Platform Defense Killswitch', style: TextStyle(color: Color(0xFFDC2626), fontSize: 17, fontWeight: FontWeight.bold)),
           ],
         ),
-        content: const SizedBox(
-          width: 480,
+        content: SizedBox(
+          width: (MediaQuery.of(context).size.width - 64).clamp(260.0, 480.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

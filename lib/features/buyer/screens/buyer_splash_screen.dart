@@ -12,6 +12,7 @@ class _BuyerSplashScreenState extends State<BuyerSplashScreen> with SingleTicker
   late AnimationController _animController;
   late Animation<double> _fadeAnim;
   late Animation<double> _scaleAnim;
+  Timer? _navTimer;
 
   @override
   void initState() {
@@ -32,7 +33,7 @@ class _BuyerSplashScreenState extends State<BuyerSplashScreen> with SingleTicker
     _animController.forward();
 
     // Auto navigate to home after 3 seconds
-    Timer(const Duration(seconds: 3), () {
+    _navTimer = Timer(const Duration(seconds: 3), () {
       if (mounted) {
         Navigator.of(context).pushReplacementNamed('/onboarding');
       }
@@ -41,6 +42,7 @@ class _BuyerSplashScreenState extends State<BuyerSplashScreen> with SingleTicker
 
   @override
   void dispose() {
+    _navTimer?.cancel();
     _animController.dispose();
     super.dispose();
   }
@@ -89,7 +91,9 @@ class _BuyerSplashScreenState extends State<BuyerSplashScreen> with SingleTicker
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     // Brand Logo Row (Shopping Bag Icon + aadry text)
-                    Row(
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       mainAxisSize: MainAxisSize.min,
@@ -158,6 +162,7 @@ class _BuyerSplashScreenState extends State<BuyerSplashScreen> with SingleTicker
                           ),
                         ),
                       ],
+                    ),
                     ),
                     const SizedBox(height: 12),
 

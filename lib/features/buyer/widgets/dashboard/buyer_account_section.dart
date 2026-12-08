@@ -229,25 +229,34 @@ class _BuyerAccountSectionState extends State<BuyerAccountSection> {
             child: Center(
               child: Container(
                 constraints: const BoxConstraints(maxWidth: 1280),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: EdgeInsets.symmetric(horizontal: widget.screenWidth < 600 ? 12 : 24, vertical: 12),
                 child: Row(
                   children: [
-                    InkWell(
-                      onTap: widget.onGoHome,
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(color: const Color(0xFF004D40), borderRadius: BorderRadius.circular(6)),
-                            child: const Center(child: Icon(Icons.storefront, color: Colors.white, size: 18)),
-                          ),
-                          const SizedBox(width: 8),
-                          const Text('ELEGANT MARKETPLACE', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF004D40))),
-                        ],
+                    Flexible(
+                      child: InkWell(
+                        onTap: widget.onGoHome,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(color: const Color(0xFF004D40), borderRadius: BorderRadius.circular(6)),
+                              child: const Center(child: Icon(Icons.storefront, color: Colors.white, size: 18)),
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                'ELEGANT MARKETPLACE',
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: widget.screenWidth < 450 ? 15 : 18, fontWeight: FontWeight.bold, color: const Color(0xFF004D40)),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 8),
                     IconButton(
                       icon: const Icon(Icons.shopping_cart_outlined, color: Color(0xFF334155)),
                       onPressed: widget.onShowCart,
@@ -262,7 +271,7 @@ class _BuyerAccountSectionState extends State<BuyerAccountSection> {
           Center(
             child: Container(
               constraints: const BoxConstraints(maxWidth: 1280),
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.all(widget.screenWidth < 600 ? 12 : 24),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -347,6 +356,62 @@ class _BuyerAccountSectionState extends State<BuyerAccountSection> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (widget.screenWidth <= 850) ...[
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: ActionChip(
+                                    avatar: const Icon(Icons.location_on_outlined, size: 16, color: Color(0xFF004D40)),
+                                    label: const Text('Address Book', style: TextStyle(fontSize: 12)),
+                                    onPressed: () => Navigator.pushNamed(context, '/buyer/addresses'),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: ActionChip(
+                                    avatar: const Icon(Icons.local_shipping_outlined, size: 16, color: Color(0xFF004D40)),
+                                    label: const Text('My Orders', style: TextStyle(fontSize: 12)),
+                                    onPressed: () => Navigator.pushNamed(context, '/buyer/orders'),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: ActionChip(
+                                    avatar: const Icon(Icons.account_balance_wallet_outlined, size: 16, color: Color(0xFF004D40)),
+                                    label: const Text('Wallet & BNPL', style: TextStyle(fontSize: 12)),
+                                    onPressed: () => Navigator.pushNamed(context, '/buyer/wallet'),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: ActionChip(
+                                    avatar: const Icon(Icons.favorite_border, size: 16, color: Color(0xFF004D40)),
+                                    label: const Text('Wishlist', style: TextStyle(fontSize: 12)),
+                                    onPressed: () => Navigator.pushNamed(context, '/buyer/wishlist'),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: ActionChip(
+                                    avatar: const Icon(Icons.tune_outlined, size: 16, color: Color(0xFF004D40)),
+                                    label: const Text('Preferences', style: TextStyle(fontSize: 12)),
+                                    onPressed: () => _showPersonalPreferencesDialog(context),
+                                  ),
+                                ),
+                                ActionChip(
+                                  avatar: const Icon(Icons.help_outline, size: 16, color: Color(0xFF004D40)),
+                                  label: const Text('Help & Support', style: TextStyle(fontSize: 12)),
+                                  onPressed: () => Navigator.pushNamed(context, '/buyer/chat-qa'),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+
                         // Hub Stats Cards Grid
                         GridView.count(
                           shrinkWrap: true,
@@ -354,7 +419,7 @@ class _BuyerAccountSectionState extends State<BuyerAccountSection> {
                           crossAxisCount: widget.screenWidth > 1000 ? 3 : (widget.screenWidth > 600 ? 2 : 1),
                           crossAxisSpacing: 16,
                           mainAxisSpacing: 16,
-                          childAspectRatio: 1.6,
+                          childAspectRatio: widget.screenWidth < 600 ? 2.1 : 1.6,
                           children: [
                             _buildAccountHubCard(
                               title: 'Wallet Balance',
@@ -384,7 +449,7 @@ class _BuyerAccountSectionState extends State<BuyerAccountSection> {
 
                         // Personalization Preferences Box
                         Container(
-                          padding: const EdgeInsets.all(20),
+                          padding: EdgeInsets.all(widget.screenWidth < 600 ? 14 : 20),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(12),
@@ -397,9 +462,11 @@ class _BuyerAccountSectionState extends State<BuyerAccountSection> {
                                 children: const [
                                   Icon(Icons.auto_awesome, color: Color(0xFF004D40), size: 20),
                                   SizedBox(width: 8),
-                                  Text(
-                                    'AI Personalization & Sizing Profile',
-                                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                                  Expanded(
+                                    child: Text(
+                                      'AI Personalization & Sizing Profile',
+                                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -409,35 +476,47 @@ class _BuyerAccountSectionState extends State<BuyerAccountSection> {
                                 style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
                               ),
                               const SizedBox(height: 16),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _buildPrefDropdown(
-                                      'Preferred Size',
-                                      _selectedSizePref,
-                                      ['Small (S)', 'Medium (M)', 'Large (L)', 'XL'],
-                                      (v) => setState(() => _selectedSizePref = v!),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 16),
-                                  Expanded(
-                                    child: _buildPrefDropdown(
-                                      'Skin Type',
-                                      _selectedSkinPref,
-                                      ['Normal', 'Sensitive / Combination', 'Oily', 'Dry'],
-                                      (v) => setState(() => _selectedSkinPref = v!),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 16),
-                                  Expanded(
-                                    child: _buildPrefDropdown(
-                                      'Dietary Preference',
-                                      _selectedDietPref,
-                                      ['Halal / Organic', 'Vegan', 'Gluten Free'],
-                                      (v) => setState(() => _selectedDietPref = v!),
-                                    ),
-                                  ),
-                                ],
+                              LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final sizeDropdown = _buildPrefDropdown(
+                                    'Preferred Size',
+                                    _selectedSizePref,
+                                    ['Small (S)', 'Medium (M)', 'Large (L)', 'XL'],
+                                    (v) => setState(() => _selectedSizePref = v!),
+                                  );
+                                  final skinDropdown = _buildPrefDropdown(
+                                    'Skin Type',
+                                    _selectedSkinPref,
+                                    ['Normal', 'Sensitive / Combination', 'Oily', 'Dry'],
+                                    (v) => setState(() => _selectedSkinPref = v!),
+                                  );
+                                  final dietDropdown = _buildPrefDropdown(
+                                    'Dietary Preference',
+                                    _selectedDietPref,
+                                    ['Halal / Organic', 'Vegan', 'Gluten Free'],
+                                    (v) => setState(() => _selectedDietPref = v!),
+                                  );
+                                  if (constraints.maxWidth < 650) {
+                                    return Column(
+                                      children: [
+                                        sizeDropdown,
+                                        const SizedBox(height: 12),
+                                        skinDropdown,
+                                        const SizedBox(height: 12),
+                                        dietDropdown,
+                                      ],
+                                    );
+                                  }
+                                  return Row(
+                                    children: [
+                                      Expanded(child: sizeDropdown),
+                                      const SizedBox(width: 16),
+                                      Expanded(child: skinDropdown),
+                                      const SizedBox(width: 16),
+                                      Expanded(child: dietDropdown),
+                                    ],
+                                  );
+                                },
                               ),
                             ],
                           ),

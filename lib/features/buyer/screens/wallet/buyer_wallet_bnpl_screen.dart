@@ -74,35 +74,45 @@ class _BuyerWalletBnplScreenState extends State<BuyerWalletBnplScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Row(
-                            children: [
-                              Icon(Icons.account_balance_wallet, color: Colors.white, size: 20),
-                              SizedBox(width: 8),
-                              Text('ApnaStore Customer Wallet', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                            ],
-                          ),
-                          ElevatedButton.icon(
-                            icon: const Icon(Icons.add, size: 14),
-                            label: const Text('Top-Up', style: TextStyle(fontSize: 11)),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFFDB913),
-                              foregroundColor: Colors.black,
+                      SizedBox(
+                        width: double.infinity,
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.account_balance_wallet, color: Colors.white, size: 20),
+                                SizedBox(width: 8),
+                                Flexible(
+                                  child: Text('ApnaStore Customer Wallet', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                ),
+                              ],
                             ),
-                            onPressed: () => _showTopUpModal(context),
-                          ),
-                        ],
+                            ElevatedButton.icon(
+                              icon: const Icon(Icons.add, size: 14),
+                              label: const Text('Top-Up', style: TextStyle(fontSize: 11)),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFFFDB913),
+                                foregroundColor: Colors.black,
+                              ),
+                              onPressed: () => _showTopUpModal(context),
+                            ),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 12),
                       Text('Rs. $totalBalance', style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 8),
 
-                      Row(
+                      Wrap(
+                        spacing: 16,
+                        runSpacing: 4,
                         children: [
                           Text('Refundable Cash: Rs. $_availableCash', style: const TextStyle(color: Colors.white70, fontSize: 11)),
-                          const SizedBox(width: 16),
                           Text('Promo Credits: Rs. $_promoCredit', style: const TextStyle(color: Colors.amberAccent, fontSize: 11, fontWeight: FontWeight.bold)),
                         ],
                       ),

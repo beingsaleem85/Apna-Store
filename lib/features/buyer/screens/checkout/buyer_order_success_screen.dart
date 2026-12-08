@@ -25,66 +25,89 @@ class BuyerOrderSuccessScreen extends StatelessWidget {
               child: Center(
                 child: Container(
                   constraints: const BoxConstraints(maxWidth: 1280),
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF0F172A), size: 22),
-                            tooltip: 'Return to Home',
-                            onPressed: () => Navigator.pushReplacementNamed(context, '/'),
-                          ),
-                          const SizedBox(width: 8),
-                          InkWell(
-                            onTap: () => Navigator.pushReplacementNamed(context, '/'),
-                            child: Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF059669),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 20),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: MediaQuery.of(context).size.width < 600 ? 12 : 24,
+                    vertical: 12,
+                  ),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF0F172A), size: 22),
+                              tooltip: 'Return to Home',
+                              onPressed: () => Navigator.pushReplacementNamed(context, '/'),
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: InkWell(
+                                onTap: () => Navigator.pushReplacementNamed(context, '/'),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF059669),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 20),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: Text(
+                                        'Elegant Marketplace',
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: MediaQuery.of(context).size.width < 600 ? 16 : 20,
+                                          fontWeight: FontWeight.w900,
+                                          color: const Color(0xFF0F172A),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(width: 10),
-                                const Text(
-                                  'Elegant Marketplace',
-                                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Color(0xFF0F172A)),
-                                ),
-                              ],
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          TextButton.icon(
-                            icon: const Icon(Icons.home_outlined, size: 16, color: Color(0xFF059669)),
-                            label: const Text('Home Marketplace', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF059669))),
-                            onPressed: () => Navigator.pushReplacementNamed(context, '/'),
-                          ),
-                          const SizedBox(width: 12),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFECFDF5),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: const Color(0xFFA7F3D0)),
+                          ],
+                        ),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            TextButton.icon(
+                              icon: const Icon(Icons.home_outlined, size: 16, color: Color(0xFF059669)),
+                              label: const Text('Home Marketplace', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF059669))),
+                              onPressed: () => Navigator.pushReplacementNamed(context, '/'),
                             ),
-                            child: const Row(
-                              children: [
-                                Icon(Icons.check_circle, color: Color(0xFF059669), size: 16),
-                                SizedBox(width: 6),
-                                Text('Order Confirmed', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF065F46))),
-                              ],
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFECFDF5),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: const Color(0xFFA7F3D0)),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.check_circle, color: Color(0xFF059669), size: 16),
+                                  SizedBox(width: 6),
+                                  Text('Order Confirmed', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF065F46))),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ],
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -141,31 +164,49 @@ class BuyerOrderSuccessScreen extends StatelessWidget {
                       ),
                       child: Column(
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Text('Order Number:', style: TextStyle(fontSize: 13, color: Color(0xFF64748B))),
-                              SelectableText(
-                                orderId,
-                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF0F172A)),
-                              ),
-                            ],
+                          SizedBox(
+                            width: double.infinity,
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 4,
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                const Text('Order Number:', style: TextStyle(fontSize: 13, color: Color(0xFF64748B))),
+                                SelectableText(
+                                  orderId,
+                                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF0F172A)),
+                                ),
+                              ],
+                            ),
                           ),
                           const Divider(height: 20, color: Color(0xFFE2E8F0)),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Text('Items Ordered:', style: TextStyle(fontSize: 13, color: Color(0xFF64748B))),
-                              Text('$itemCount Item(s)', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-                            ],
+                          SizedBox(
+                            width: double.infinity,
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 4,
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                const Text('Items Ordered:', style: TextStyle(fontSize: 13, color: Color(0xFF64748B))),
+                                Text('$itemCount Item(s)', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                              ],
+                            ),
                           ),
                           const Divider(height: 20, color: Color(0xFFE2E8F0)),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Text('Estimated Delivery:', style: TextStyle(fontSize: 13, color: Color(0xFF64748B))),
-                              Text(estimatedDelivery, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF059669))),
-                            ],
+                          SizedBox(
+                            width: double.infinity,
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 4,
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                const Text('Estimated Delivery:', style: TextStyle(fontSize: 13, color: Color(0xFF64748B))),
+                                Text(estimatedDelivery, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF059669))),
+                              ],
+                            ),
                           ),
                         ],
                       ),

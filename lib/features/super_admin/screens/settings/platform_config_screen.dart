@@ -980,7 +980,7 @@ class _PlatformConfigScreenState extends State<PlatformConfigScreen> with Single
           ],
         ),
         content: SizedBox(
-          width: 520,
+          width: (MediaQuery.of(context).size.width - 64).clamp(260.0, 520.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

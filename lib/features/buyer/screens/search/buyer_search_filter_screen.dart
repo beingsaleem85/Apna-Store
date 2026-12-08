@@ -164,38 +164,44 @@ class _BuyerSearchFilterScreenState extends State<BuyerSearchFilterScreen> {
                           ],
                         ),
                         const SizedBox(height: 12),
-                        Table(
-                          border: TableBorder.all(color: Colors.amber.shade200),
-                          children: [
-                            TableRow(
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(minWidth: (MediaQuery.of(context).size.width - 64).clamp(360.0, 1200.0)),
+                            child: Table(
+                              border: TableBorder.all(color: Colors.amber.shade200),
                               children: [
-                                const Padding(padding: EdgeInsets.all(6), child: Text('Feature', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11))),
-                                Padding(padding: const EdgeInsets.all(6), child: Text(filteredProducts[0].name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis)),
-                                Padding(padding: const EdgeInsets.all(6), child: Text(filteredProducts[1].name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                                TableRow(
+                                  children: [
+                                    const Padding(padding: EdgeInsets.all(6), child: Text('Feature', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11))),
+                                    Padding(padding: const EdgeInsets.all(6), child: Text(filteredProducts[0].name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                                    Padding(padding: const EdgeInsets.all(6), child: Text(filteredProducts[1].name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                                  ],
+                                ),
+                                TableRow(
+                                  children: [
+                                    const Padding(padding: EdgeInsets.all(6), child: Text('Price', style: TextStyle(fontSize: 11))),
+                                    Padding(padding: const EdgeInsets.all(6), child: Text('Rs. ${filteredProducts[0].price}', style: const TextStyle(fontSize: 11, color: Color(0xFF004D40), fontWeight: FontWeight.bold))),
+                                    Padding(padding: const EdgeInsets.all(6), child: Text('Rs. ${filteredProducts[1].price}', style: const TextStyle(fontSize: 11, color: Color(0xFF004D40), fontWeight: FontWeight.bold))),
+                                  ],
+                                ),
+                                TableRow(
+                                  children: [
+                                    const Padding(padding: EdgeInsets.all(6), child: Text('Category', style: TextStyle(fontSize: 11))),
+                                    Padding(padding: const EdgeInsets.all(6), child: Text(filteredProducts[0].category, style: const TextStyle(fontSize: 11))),
+                                    Padding(padding: const EdgeInsets.all(6), child: Text(filteredProducts[1].category, style: const TextStyle(fontSize: 11))),
+                                  ],
+                                ),
+                                TableRow(
+                                  children: [
+                                    const Padding(padding: EdgeInsets.all(6), child: Text('Rating', style: TextStyle(fontSize: 11))),
+                                    Padding(padding: const EdgeInsets.all(6), child: Text('${filteredProducts[0].rating} ⭐', style: const TextStyle(fontSize: 11))),
+                                    Padding(padding: const EdgeInsets.all(6), child: Text('${filteredProducts[1].rating} ⭐', style: const TextStyle(fontSize: 11))),
+                                  ],
+                                ),
                               ],
                             ),
-                            TableRow(
-                              children: [
-                                const Padding(padding: EdgeInsets.all(6), child: Text('Price', style: TextStyle(fontSize: 11))),
-                                Padding(padding: const EdgeInsets.all(6), child: Text('Rs. ${filteredProducts[0].price}', style: const TextStyle(fontSize: 11, color: Color(0xFF004D40), fontWeight: FontWeight.bold))),
-                                Padding(padding: const EdgeInsets.all(6), child: Text('Rs. ${filteredProducts[1].price}', style: const TextStyle(fontSize: 11, color: Color(0xFF004D40), fontWeight: FontWeight.bold))),
-                              ],
-                            ),
-                            TableRow(
-                              children: [
-                                const Padding(padding: EdgeInsets.all(6), child: Text('Category', style: TextStyle(fontSize: 11))),
-                                Padding(padding: const EdgeInsets.all(6), child: Text(filteredProducts[0].category, style: const TextStyle(fontSize: 11))),
-                                Padding(padding: const EdgeInsets.all(6), child: Text(filteredProducts[1].category, style: const TextStyle(fontSize: 11))),
-                              ],
-                            ),
-                            TableRow(
-                              children: [
-                                const Padding(padding: EdgeInsets.all(6), child: Text('Rating', style: TextStyle(fontSize: 11))),
-                                Padding(padding: const EdgeInsets.all(6), child: Text('${filteredProducts[0].rating} ⭐', style: const TextStyle(fontSize: 11))),
-                                Padding(padding: const EdgeInsets.all(6), child: Text('${filteredProducts[1].rating} ⭐', style: const TextStyle(fontSize: 11))),
-                              ],
-                            ),
-                          ],
+                          ),
                         ),
                       ],
                     ),
@@ -215,19 +221,25 @@ class _BuyerSearchFilterScreenState extends State<BuyerSearchFilterScreen> {
             ],
 
             // Search Results Header
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Search Results (${filteredProducts.length} Products Found)',
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                ),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.filter_list, size: 16),
-                  label: const Text('Filters'),
-                  onPressed: () => _showFilterDrawer(context),
-                ),
-              ],
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                spacing: 12,
+                runSpacing: 8,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    'Search Results (${filteredProducts.length} Products Found)',
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                  ),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.filter_list, size: 16),
+                    label: const Text('Filters'),
+                    onPressed: () => _showFilterDrawer(context),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 12),
 

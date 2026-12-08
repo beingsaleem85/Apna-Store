@@ -36,7 +36,7 @@ class ProductSpecificationsSection extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
-      padding: const EdgeInsets.all(24.0),
+      padding: EdgeInsets.all(MediaQuery.of(context).size.width < 600 ? 14.0 : 24.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -142,15 +142,29 @@ class ProductSpecificationsSection extends StatelessWidget {
           const Divider(color: Color(0xFFE2E8F0)),
           const SizedBox(height: 16),
 
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: const [
-              Text('What’s in the box', style: TextStyle(fontSize: 13, color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
-              SizedBox(width: 32),
-              Expanded(
-                child: Text('1x Phone, 1x Charging Cable, 1x User Manual', style: TextStyle(fontSize: 13, color: Color(0xFF0F172A), fontWeight: FontWeight.bold)),
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth < 460) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: const [
+                    Text('What’s in the box', style: TextStyle(fontSize: 13, color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
+                    SizedBox(height: 6),
+                    Text('1x Phone, 1x Charging Cable, 1x User Manual', style: TextStyle(fontSize: 13, color: Color(0xFF0F172A), fontWeight: FontWeight.bold)),
+                  ],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: const [
+                  Text('What’s in the box', style: TextStyle(fontSize: 13, color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
+                  SizedBox(width: 32),
+                  Expanded(
+                    child: Text('1x Phone, 1x Charging Cable, 1x User Manual', style: TextStyle(fontSize: 13, color: Color(0xFF0F172A), fontWeight: FontWeight.bold)),
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ),

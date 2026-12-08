@@ -174,27 +174,30 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     child: Center(
                       child: Container(
                         constraints: const BoxConstraints(maxWidth: 1280),
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            InkWell(
-                              onTap: () => Navigator.pushNamed(context, '/seller/landing'),
-                              child: const Text('Sell on Platform', style: TextStyle(fontSize: 11, color: Color(0xFF475569))),
-                            ),
-                            const SizedBox(width: 16),
-                            InkWell(
-                              onTap: () => Navigator.pushNamed(context, '/buyer/chat-qa'),
-                              child: const Text('Help Center', style: TextStyle(fontSize: 11, color: Color(0xFF475569))),
-                            ),
-                            const SizedBox(width: 16),
-                            InkWell(
-                              onTap: () => Navigator.pushNamed(context, '/buyer/order-tracking'),
-                              child: const Text('Track Order', style: TextStyle(fontSize: 11, color: Color(0xFF475569))),
-                            ),
-                            const SizedBox(width: 16),
-                            const Text('English / اردو', style: TextStyle(fontSize: 11, color: Color(0xFF475569), fontWeight: FontWeight.bold)),
-                          ],
+                        padding: EdgeInsets.symmetric(horizontal: screenWidth < 600 ? 12 : 24, vertical: 8),
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              InkWell(
+                                onTap: () => Navigator.pushNamed(context, '/seller/landing'),
+                                child: const Text('Sell on Platform', style: TextStyle(fontSize: 11, color: Color(0xFF475569))),
+                              ),
+                              const SizedBox(width: 16),
+                              InkWell(
+                                onTap: () => Navigator.pushNamed(context, '/buyer/chat-qa'),
+                                child: const Text('Help Center', style: TextStyle(fontSize: 11, color: Color(0xFF475569))),
+                              ),
+                              const SizedBox(width: 16),
+                              InkWell(
+                                onTap: () => Navigator.pushNamed(context, '/buyer/order-tracking'),
+                                child: const Text('Track Order', style: TextStyle(fontSize: 11, color: Color(0xFF475569))),
+                              ),
+                              const SizedBox(width: 16),
+                              const Text('English / اردو', style: TextStyle(fontSize: 11, color: Color(0xFF475569), fontWeight: FontWeight.bold)),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -204,16 +207,18 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   Container(
                     width: double.infinity,
                     color: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: EdgeInsets.symmetric(vertical: screenWidth < 600 ? 12 : 16),
                     child: Center(
                       child: Container(
                         constraints: const BoxConstraints(maxWidth: 1280),
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
-                        child: Row(
-                          children: [
-                            IconButton(
+                        padding: EdgeInsets.symmetric(horizontal: screenWidth < 600 ? 12 : 24),
+                        child: Builder(
+                          builder: (context) {
+                            final backBtn = IconButton(
                               icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF0F172A), size: 22),
                               tooltip: 'Back to Previous Page',
+                              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                              padding: EdgeInsets.zero,
                               onPressed: () {
                                 if (Navigator.canPop(context)) {
                                   Navigator.pop(context);
@@ -221,90 +226,93 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                   Navigator.pushReplacementNamed(context, '/');
                                 }
                               },
-                            ),
-                            const SizedBox(width: 8),
-                            InkWell(
-                              onTap: () => Navigator.pushReplacementNamed(context, '/'),
+                            );
+                            final logoWidget = Flexible(
+                              child: InkWell(
+                                onTap: () => Navigator.pushReplacementNamed(context, '/'),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: screenWidth < 400 ? 32 : 38,
+                                      height: screenWidth < 400 ? 32 : 38,
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF059669),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Icon(Icons.grid_view_rounded, color: Colors.white, size: screenWidth < 400 ? 18 : 22),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Elegant',
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(fontSize: screenWidth < 400 ? 15 : 18, fontWeight: FontWeight.w900, color: const Color(0xFF0F172A), height: 1.0),
+                                          ),
+                                          const Text(
+                                            'Marketplace',
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(fontSize: 10, color: Color(0xFF64748B), letterSpacing: 0.5),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                            final searchWidget = Container(
+                              constraints: const BoxConstraints(maxWidth: 580),
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: const Color(0xFFCBD5E1)),
+                              ),
                               child: Row(
                                 children: [
-                                  Container(
-                                    width: 38,
-                                    height: 38,
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFF059669),
-                                      borderRadius: BorderRadius.circular(10),
+                                  const Expanded(
+                                    child: TextField(
+                                      decoration: InputDecoration(
+                                        hintText: 'Search products...',
+                                        hintStyle: TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
+                                        border: InputBorder.none,
+                                        contentPadding: EdgeInsets.symmetric(horizontal: 16),
+                                      ),
                                     ),
-                                    child: const Icon(Icons.grid_view_rounded, color: Colors.white, size: 22),
                                   ),
-                                  const SizedBox(width: 10),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: const [
-                                      Text(
-                                        'Elegant',
-                                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF0F172A), height: 1.0),
-                                      ),
-                                      Text(
-                                        'Marketplace',
-                                        style: TextStyle(fontSize: 11, color: Color(0xFF64748B), letterSpacing: 0.5),
-                                      ),
-                                    ],
+                                  Container(
+                                    width: 44,
+                                    height: 44,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFF0F172A),
+                                      borderRadius: BorderRadius.horizontal(right: Radius.circular(7)),
+                                    ),
+                                    child: const Icon(Icons.search, color: Colors.white, size: 18),
                                   ),
                                 ],
                               ),
-                            ),
-
-                            Expanded(
-                              child: Center(
-                                child: Container(
-                                  constraints: const BoxConstraints(maxWidth: 580),
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(color: const Color(0xFFCBD5E1)),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      const Expanded(
-                                        child: TextField(
-                                          decoration: InputDecoration(
-                                            hintText: 'Search products...',
-                                            hintStyle: TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
-                                            border: InputBorder.none,
-                                            contentPadding: EdgeInsets.symmetric(horizontal: 16),
-                                          ),
-                                        ),
-                                      ),
-                                      Container(
-                                        width: 44,
-                                        height: 44,
-                                        decoration: const BoxDecoration(
-                                          color: Color(0xFF0F172A),
-                                          borderRadius: BorderRadius.horizontal(right: Radius.circular(7)),
-                                        ),
-                                        child: const Icon(Icons.search, color: Colors.white, size: 18),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 32),
-
-                            Row(
+                            );
+                            final rightActions = Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 InkWell(
                                   onTap: () => Navigator.pushNamed(context, '/buyer/wishlist'),
                                   child: Row(
-                                    children: const [
-                                      Icon(Icons.favorite_border, size: 20, color: Color(0xFF334155)),
-                                      SizedBox(width: 6),
-                                      Text('Wishlist', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF334155))),
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.favorite_border, size: 20, color: Color(0xFF334155)),
+                                      if (screenWidth >= 420) ...[
+                                        const SizedBox(width: 6),
+                                        const Text('Wishlist', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF334155))),
+                                      ],
                                     ],
                                   ),
                                 ),
-                                const SizedBox(width: 24),
+                                SizedBox(width: screenWidth < 600 ? 14 : 24),
                                 InkWell(
                                   onTap: () => Navigator.pushNamed(context, '/buyer/cart'),
                                   child: Stack(
@@ -326,7 +334,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                     ],
                                   ),
                                 ),
-                                const SizedBox(width: 24),
+                                SizedBox(width: screenWidth < 600 ? 14 : 24),
                                 InkWell(
                                   onTap: () => Navigator.pushReplacementNamed(context, '/'),
                                   child: Container(
@@ -336,8 +344,38 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                   ),
                                 ),
                               ],
-                            ),
-                          ],
+                            );
+
+                            if (screenWidth < 760) {
+                              return Column(
+                                children: [
+                                  Row(
+                                    children: [
+                                      backBtn,
+                                      const SizedBox(width: 4),
+                                      logoWidget,
+                                      const SizedBox(width: 8),
+                                      rightActions,
+                                    ],
+                                  ),
+                                  const SizedBox(height: 12),
+                                  searchWidget,
+                                ],
+                              );
+                            }
+
+                            return Row(
+                              children: [
+                                backBtn,
+                                const SizedBox(width: 8),
+                                logoWidget,
+                                const SizedBox(width: 24),
+                                Expanded(child: Center(child: searchWidget)),
+                                const SizedBox(width: 32),
+                                rightActions,
+                              ],
+                            );
+                          },
                         ),
                       ),
                     ),
@@ -351,7 +389,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     child: Center(
                       child: Container(
                         constraints: const BoxConstraints(maxWidth: 1280),
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        padding: EdgeInsets.symmetric(horizontal: screenWidth < 600 ? 12 : 24),
                         child: Row(
                           children: [
                             InkWell(
@@ -368,11 +406,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                             const SizedBox(width: 6),
                             const Icon(Icons.chevron_right, size: 14, color: Color(0xFF94A3B8)),
                             const SizedBox(width: 6),
-                            Text(
-                              product.name.isNotEmpty ? product.name : 'Product Detail',
-                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            Expanded(
+                              child: Text(
+                                product.name.isNotEmpty ? product.name : 'Product Detail',
+                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                           ],
                         ),
@@ -380,133 +420,188 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     ),
                   ),
 
-                  // Main 3-Column Layout
+                  // Main Responsive Product Layout (3-Col Desktop / 2-Col Tablet / Stacked Mobile)
                   Center(
                     child: Container(
                       constraints: const BoxConstraints(maxWidth: 1280),
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Left Column: Filters Sidebar (~230px)
-                          SizedBox(
-                            width: 230,
-                            child: Container(
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: const Color(0xFFE2E8F0)),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: const [
-                                      Text('Filters', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-                                      Icon(Icons.keyboard_arrow_up, size: 18, color: Color(0xFF64748B)),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 12),
-                                  _buildFilterItem('All stones', '31', true),
-                                  _buildFilterItem('Electronics', '21', false),
-                                  _buildFilterItem('Networkorns', '104', false),
-                                  _buildFilterItem('Sexisionine', '13', false),
-                                  _buildFilterItem('Sbatistation', '14', false),
-                                  _buildFilterItem('Satra Krhatics', '11', false),
-                                  const SizedBox(height: 20),
-                                  const Divider(color: Color(0xFFF1F5F9)),
-                                  const SizedBox(height: 12),
-
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: const [
-                                      Text('Seller', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-                                      Icon(Icons.keyboard_arrow_up, size: 18, color: Color(0xFF64748B)),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 12),
-                                  _buildSellerItem('Abeal'),
-                                  _buildSellerItem('Silibre'),
-                                  _buildSellerItem('DGS'),
-                                  _buildSellerItem('Gllite'),
-                                  _buildSellerItem('Koda'),
-                                  const SizedBox(height: 20),
-                                  const Divider(color: Color(0xFFF1F5F9)),
-                                  const SizedBox(height: 12),
-
-                                  InkWell(
-                                    onTap: () {
-                                      setState(() {
-                                        _isCustomersExpanded = !_isCustomersExpanded;
-                                      });
-                                    },
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        const Text('Customers', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-                                        Icon(
-                                          _isCustomersExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                                          size: 18,
-                                          color: const Color(0xFF64748B),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  if (_isCustomersExpanded) ...[
-                                    const SizedBox(height: 12),
-                                    _buildCustomerItem('All Customers', true),
-                                    _buildCustomerItem('Verified Buyers', false),
-                                    _buildCustomerItem('Repeat Buyers', false),
-                                    _buildCustomerItem('Top Reviewers', false),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: screenWidth < 600 ? 12 : 24,
+                        vertical: 16,
+                      ),
+                      child: Builder(
+                        builder: (context) {
+                          final filtersCard = Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: const Color(0xFFE2E8F0)),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: const [
+                                    Text('Filters', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                                    Icon(Icons.keyboard_arrow_up, size: 18, color: Color(0xFF64748B)),
                                   ],
+                                ),
+                                const SizedBox(height: 12),
+                                _buildFilterItem('All stones', '31', true),
+                                _buildFilterItem('Electronics', '21', false),
+                                _buildFilterItem('Networkorns', '104', false),
+                                _buildFilterItem('Sexisionine', '13', false),
+                                _buildFilterItem('Sbatistation', '14', false),
+                                _buildFilterItem('Satra Krhatics', '11', false),
+                                const SizedBox(height: 20),
+                                const Divider(color: Color(0xFFF1F5F9)),
+                                const SizedBox(height: 12),
+
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: const [
+                                    Text('Seller', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                                    Icon(Icons.keyboard_arrow_up, size: 18, color: Color(0xFF64748B)),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                _buildSellerItem('Abeal'),
+                                _buildSellerItem('Silibre'),
+                                _buildSellerItem('DGS'),
+                                _buildSellerItem('Gllite'),
+                                _buildSellerItem('Koda'),
+                                const SizedBox(height: 20),
+                                const Divider(color: Color(0xFFF1F5F9)),
+                                const SizedBox(height: 12),
+
+                                InkWell(
+                                  onTap: () {
+                                    setState(() {
+                                      _isCustomersExpanded = !_isCustomersExpanded;
+                                    });
+                                  },
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      const Text('Customers', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                                      Icon(
+                                        _isCustomersExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                                        size: 18,
+                                        color: const Color(0xFF64748B),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                if (_isCustomersExpanded) ...[
+                                  const SizedBox(height: 12),
+                                  _buildCustomerItem('All Customers', true),
+                                  _buildCustomerItem('Verified Buyers', false),
+                                  _buildCustomerItem('Repeat Buyers', false),
+                                  _buildCustomerItem('Top Reviewers', false),
+                                ],
+                              ],
+                            ),
+                          );
+
+                          final galleryWidget = ProductGallery(
+                            selectedImageUrl: _selectedImageUrl,
+                            productImages: _productImages,
+                            selectedImageIndex: _selectedImageIndex,
+                            onImageSelected: (idx) {
+                              setState(() {
+                                _selectedImageIndex = idx;
+                                _selectedImageUrl = _productImages[idx];
+                              });
+                            },
+                          );
+
+                          final infoAndBuyWidget = Column(
+                            children: [
+                              ProductInfoSection(
+                                product: product,
+                                selectedQuantity: _selectedQuantity,
+                                onQuantityChanged: (newQty) {
+                                  setState(() {
+                                    _selectedQuantity = newQty;
+                                  });
+                                },
+                              ),
+                              const SizedBox(height: 16),
+                              ProductBuyActions(
+                                state: state,
+                                product: product,
+                                selectedQuantity: _selectedQuantity,
+                              ),
+                            ],
+                          );
+
+                          if (screenWidth >= 1050) {
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SizedBox(width: 230, child: filtersCard),
+                                const SizedBox(width: 20),
+                                Expanded(child: galleryWidget),
+                                const SizedBox(width: 20),
+                                SizedBox(width: 300, child: infoAndBuyWidget),
+                              ],
+                            );
+                          }
+
+                          final collapsibleFilters = Container(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: const Color(0xFFE2E8F0)),
+                            ),
+                            child: Theme(
+                              data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                              child: ExpansionTile(
+                                initiallyExpanded: false,
+                                title: const Text(
+                                  'Filters, Seller & Customer Options',
+                                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                                ),
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                                    child: filtersCard,
+                                  ),
                                 ],
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 20),
+                          );
 
-                          // Middle Column: Main Showcase & Thumbnails
-                          Expanded(
-                            child: ProductGallery(
-                              selectedImageUrl: _selectedImageUrl,
-                              productImages: _productImages,
-                              selectedImageIndex: _selectedImageIndex,
-                              onImageSelected: (idx) {
-                                setState(() {
-                                  _selectedImageIndex = idx;
-                                  _selectedImageUrl = _productImages[idx];
-                                });
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 20),
-
-                          // Right Column: Specs & Seller Card (~300px)
-                          SizedBox(
-                            width: 300,
-                            child: Column(
+                          if (screenWidth >= 700) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                ProductInfoSection(
-                                  product: product,
-                                  selectedQuantity: _selectedQuantity,
-                                  onQuantityChanged: (newQty) {
-                                    setState(() {
-                                      _selectedQuantity = newQty;
-                                    });
-                                  },
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(child: galleryWidget),
+                                    const SizedBox(width: 20),
+                                    SizedBox(width: 300, child: infoAndBuyWidget),
+                                  ],
                                 ),
                                 const SizedBox(height: 16),
-                                ProductBuyActions(
-                                  state: state,
-                                  product: product,
-                                  selectedQuantity: _selectedQuantity,
-                                ),
+                                collapsibleFilters,
                               ],
-                            ),
-                          ),
-                        ],
+                            );
+                          }
+
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              galleryWidget,
+                              const SizedBox(height: 16),
+                              infoAndBuyWidget,
+                              const SizedBox(height: 16),
+                              collapsibleFilters,
+                            ],
+                          );
+                        },
                       ),
                     ),
                   ),
@@ -516,7 +611,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   Center(
                     child: Container(
                       constraints: const BoxConstraints(maxWidth: 1280),
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      padding: EdgeInsets.symmetric(horizontal: screenWidth < 600 ? 12 : 24),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

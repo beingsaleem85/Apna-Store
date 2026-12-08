@@ -1127,305 +1127,337 @@ class _AutoSlidingBannerState extends State<AutoSlidingBanner> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      height: 280,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 6),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final availableWidth = constraints.maxWidth;
+        final isMobile = availableWidth < 600;
+        final isTablet = availableWidth >= 600 && availableWidth < 900;
+        final bannerHeight = isMobile ? 230.0 : (isTablet ? 255.0 : 280.0);
+
+        return Container(
+          width: double.infinity,
+          height: bannerHeight,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(isMobile ? 14 : 20),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 20,
+                offset: const Offset(0, 6),
+              ),
+            ],
           ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          PageView.builder(
-            controller: _pageController,
-            onPageChanged: (index) {
-              setState(() {
-                _currentPage = index;
-              });
-            },
-            itemCount: _banners.length,
-            itemBuilder: (context, index) {
-              final banner = _banners[index];
-              final Color c1 = Color(int.parse(banner['color1']!.replaceAll('0x', ''), radix: 16));
-              final Color c2 = Color(int.parse(banner['color2']!.replaceAll('0x', ''), radix: 16));
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            children: [
+              PageView.builder(
+                controller: _pageController,
+                onPageChanged: (index) {
+                  setState(() {
+                    _currentPage = index;
+                  });
+                },
+                itemCount: _banners.length,
+                itemBuilder: (context, index) {
+                  final banner = _banners[index];
+                  final Color c1 = Color(int.parse(banner['color1']!.replaceAll('0x', ''), radix: 16));
+                  final Color c2 = Color(int.parse(banner['color2']!.replaceAll('0x', ''), radix: 16));
 
-              return Container(
-                width: double.infinity,
-                height: 280,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [c1, c2],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
-                child: Stack(
-                  children: [
-                    // Soft Ambient Glow Circles for Subtle Backdrop Depth
-                    Positioned(
-                      right: -30,
-                      top: -30,
-                      child: Container(
-                        width: 260,
-                        height: 260,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white.withOpacity(0.05),
-                        ),
+                  return Container(
+                    width: double.infinity,
+                    height: bannerHeight,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [c1, c2],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
                     ),
-                    Positioned(
-                      left: -50,
-                      bottom: -50,
-                      child: Container(
-                        width: 220,
-                        height: 220,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: const Color(0xFF10B981).withOpacity(0.08),
-                        ),
-                      ),
-                    ),
-
-                    // Left Typography & Call To Action Column
-                    Positioned(
-                      left: 48,
-                      top: 32,
-                      bottom: 32,
-                      width: 520,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          // Glassmorphism Accent Pill Badge
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    child: Stack(
+                      children: [
+                        // Soft Ambient Glow Circles for Subtle Backdrop Depth
+                        Positioned(
+                          right: -30,
+                          top: -30,
+                          child: Container(
+                            width: isMobile ? 160 : 260,
+                            height: isMobile ? 160 : 260,
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.14),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: Colors.white.withOpacity(0.25)),
+                              shape: BoxShape.circle,
+                              color: Colors.white.withOpacity(0.05),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          left: -50,
+                          bottom: -50,
+                          child: Container(
+                            width: isMobile ? 140 : 220,
+                            height: isMobile ? 140 : 220,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: const Color(0xFF10B981).withOpacity(0.08),
+                            ),
+                          ),
+                        ),
+
+                        // Responsive Banner Content Row
+                        Positioned.fill(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: isMobile ? 42 : (isTablet ? 48 : 56),
+                              vertical: isMobile ? 18 : 24,
                             ),
                             child: Row(
-                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                const Icon(Icons.bolt_rounded, size: 14, color: Color(0xFFF97316)),
-                                const SizedBox(width: 6),
-                                Text(
-                                  banner['tag']!,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 1.0,
+                                // Left Typography & Call To Action Column
+                                Expanded(
+                                  flex: isMobile ? 6 : 7,
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      // Glassmorphism Accent Pill Badge
+                                      Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: isMobile ? 8 : 12,
+                                          vertical: isMobile ? 3 : 5,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withOpacity(0.14),
+                                          borderRadius: BorderRadius.circular(20),
+                                          border: Border.all(color: Colors.white.withOpacity(0.25)),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(Icons.bolt_rounded, size: isMobile ? 12 : 14, color: const Color(0xFFF97316)),
+                                            const SizedBox(width: 4),
+                                            Flexible(
+                                              child: Text(
+                                                banner['tag']!,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: isMobile ? 9 : 11,
+                                                  fontWeight: FontWeight.w700,
+                                                  letterSpacing: isMobile ? 0.5 : 1.0,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      SizedBox(height: isMobile ? 8 : 12),
+
+                                      // Strong Headline
+                                      Text(
+                                        banner['title']!,
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: isMobile ? 18 : (isTablet ? 24 : 30),
+                                          fontWeight: FontWeight.w800,
+                                          height: 1.15,
+                                          letterSpacing: -0.5,
+                                        ),
+                                        maxLines: isMobile ? 2 : 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      SizedBox(height: isMobile ? 6 : 10),
+
+                                      // Subtitle Description
+                                      Text(
+                                        banner['desc']!,
+                                        style: TextStyle(
+                                          color: const Color(0xFFE2E8F0),
+                                          fontSize: isMobile ? 11 : 13,
+                                          height: 1.4,
+                                        ),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      SizedBox(height: isMobile ? 12 : 20),
+
+                                      // Attractive CTA Button with Hover Animation
+                                      HeroCtaButton(
+                                        text: 'Shop Now',
+                                        onPressed: () => Navigator.pushNamed(context, '/category', arguments: 'Electronics'),
+                                      ),
+                                    ],
                                   ),
                                 ),
+
+                                SizedBox(width: isMobile ? 10 : 24),
+
+                                // Right High-Impact Floating Image Card Presentation
+                                if (availableWidth >= 340)
+                                  Flexible(
+                                    flex: isMobile ? 4 : 4,
+                                    child: Center(
+                                      child: Stack(
+                                        alignment: Alignment.center,
+                                        children: [
+                                          if (!isMobile)
+                                            Container(
+                                              width: isTablet ? 150 : 190,
+                                              height: isTablet ? 150 : 190,
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                color: const Color(0xFF10B981).withOpacity(0.18),
+                                              ),
+                                            ),
+
+                                          Container(
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(isMobile ? 12 : 16),
+                                              border: Border.all(color: Colors.white.withOpacity(0.25), width: 1.5),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.black.withOpacity(0.35),
+                                                  blurRadius: 24,
+                                                  offset: const Offset(0, 10),
+                                                ),
+                                              ],
+                                            ),
+                                            child: ClipRRect(
+                                              borderRadius: BorderRadius.circular(isMobile ? 11 : 15),
+                                              child: Image.network(
+                                                banner['image']!,
+                                                height: isMobile ? 115 : (isTablet ? 170 : 205),
+                                                width: isMobile ? 105 : (isTablet ? 180 : 220),
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (_, __, ___) => Container(
+                                                  height: isMobile ? 115 : (isTablet ? 170 : 205),
+                                                  width: isMobile ? 105 : (isTablet ? 180 : 220),
+                                                  color: const Color(0xFF1E293B),
+                                                  child: Icon(Icons.shopping_bag_rounded, size: isMobile ? 38 : 70, color: Colors.white70),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+
+                                          if (!isMobile)
+                                            Positioned(
+                                              top: 6,
+                                              right: 12,
+                                              child: Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.black.withOpacity(0.65),
+                                                  borderRadius: BorderRadius.circular(12),
+                                                  border: Border.all(color: Colors.white.withOpacity(0.3)),
+                                                ),
+                                                child: const Row(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    Icon(Icons.verified_rounded, size: 12, color: Color(0xFF10B981)),
+                                                    SizedBox(width: 4),
+                                                    Text(
+                                                      'VERIFIED DEAL',
+                                                      style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
                               ],
                             ),
                           ),
-                          const SizedBox(height: 12),
-
-                          // Strong Headline
-                          Text(
-                            banner['title']!,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 30,
-                              fontWeight: FontWeight.w800,
-                              height: 1.15,
-                              letterSpacing: -0.5,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 10),
-
-                          // Subtitle Description
-                          Text(
-                            banner['desc']!,
-                            style: const TextStyle(
-                              color: Color(0xFFE2E8F0),
-                              fontSize: 13,
-                              height: 1.45,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 20),
-
-                          // Attractive CTA Button with Hover Animation
-                          HeroCtaButton(
-                            text: 'Shop Now',
-                            onPressed: () => Navigator.pushNamed(context, '/category', arguments: 'Electronics'),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // Right High-Impact Floating Image Card Presentation
-                    Positioned(
-                      right: 56,
-                      top: 24,
-                      bottom: 24,
-                      width: 290,
-                      child: Center(
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            // Ambient Light Aura Ring
-                            Container(
-                              width: 190,
-                              height: 190,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: const Color(0xFF10B981).withOpacity(0.18),
-                              ),
-                            ),
-
-                            // Main Floating Product Image Card
-                            Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: Colors.white.withOpacity(0.25), width: 1.5),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.35),
-                                    blurRadius: 24,
-                                    offset: const Offset(0, 10),
-                                  ),
-                                ],
-                              ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(15),
-                                child: Image.network(
-                                  banner['image']!,
-                                  height: 205,
-                                  width: 220,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => Container(
-                                    height: 205,
-                                    width: 220,
-                                    color: const Color(0xFF1E293B),
-                                    child: const Icon(Icons.shopping_bag_rounded, size: 70, color: Colors.white70),
-                                  ),
-                                ),
-                              ),
-                            ),
-
-                            // Glass Badge Overlay on Top Right of Image Card
-                            Positioned(
-                              top: 6,
-                              right: 20,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withOpacity(0.65),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: Colors.white.withOpacity(0.3)),
-                                ),
-                                child: const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(Icons.verified_rounded, size: 12, color: Color(0xFF10B981)),
-                                    SizedBox(width: 4),
-                                    Text(
-                                      'VERIFIED DEAL',
-                                      style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
                         ),
-                      ),
+                      ],
                     ),
-                  ],
-                ),
-              );
-            },
-          ),
-
-          // Left Chevron Navigation Button
-          Positioned(
-            left: 14,
-            top: 122,
-            child: InkWell(
-              onTap: () {
-                _pageController.previousPage(
-                  duration: const Duration(milliseconds: 400),
-                  curve: Curves.easeInOutCubic,
-                );
-              },
-              borderRadius: BorderRadius.circular(20),
-              child: Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.3),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white.withOpacity(0.25)),
-                ),
-                child: const Icon(Icons.chevron_left_rounded, color: Colors.white, size: 22),
+                  );
+                },
               ),
-            ),
-          ),
 
-          // Right Chevron Navigation Button
-          Positioned(
-            right: 14,
-            top: 122,
-            child: InkWell(
-              onTap: () {
-                _pageController.nextPage(
-                  duration: const Duration(milliseconds: 400),
-                  curve: Curves.easeInOutCubic,
-                );
-              },
-              borderRadius: BorderRadius.circular(20),
-              child: Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.3),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white.withOpacity(0.25)),
-                ),
-                child: const Icon(Icons.chevron_right_rounded, color: Colors.white, size: 22),
-              ),
-            ),
-          ),
-
-          // Modern Capsule Slider Indicators
-          Positioned(
-            bottom: 14,
-            left: 0,
-            right: 0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(_banners.length, (idx) {
-                final isActive = idx == _currentPage;
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 350),
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: isActive ? 30 : 8,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: isActive ? Colors.white : Colors.white.withOpacity(0.35),
-                    borderRadius: BorderRadius.circular(10),
+              // Left Chevron Navigation Button
+              Positioned(
+                left: isMobile ? 8 : 14,
+                top: 0,
+                bottom: 0,
+                child: Center(
+                  child: InkWell(
+                    onTap: () {
+                      _pageController.previousPage(
+                        duration: const Duration(milliseconds: 400),
+                        curve: Curves.easeInOutCubic,
+                      );
+                    },
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      width: isMobile ? 30 : 36,
+                      height: isMobile ? 30 : 36,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.3),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white.withOpacity(0.25)),
+                      ),
+                      child: Icon(Icons.chevron_left_rounded, color: Colors.white, size: isMobile ? 18 : 22),
+                    ),
                   ),
-                );
-              }),
-            ),
+                ),
+              ),
+
+              // Right Chevron Navigation Button
+              Positioned(
+                right: isMobile ? 8 : 14,
+                top: 0,
+                bottom: 0,
+                child: Center(
+                  child: InkWell(
+                    onTap: () {
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 400),
+                        curve: Curves.easeInOutCubic,
+                      );
+                    },
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      width: isMobile ? 30 : 36,
+                      height: isMobile ? 30 : 36,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.3),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white.withOpacity(0.25)),
+                      ),
+                      child: Icon(Icons.chevron_right_rounded, color: Colors.white, size: isMobile ? 18 : 22),
+                    ),
+                  ),
+                ),
+              ),
+
+              // Modern Capsule Slider Indicators
+              Positioned(
+                bottom: 10,
+                left: 0,
+                right: 0,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(_banners.length, (idx) {
+                    final isActive = idx == _currentPage;
+                    return AnimatedContainer(
+                      duration: const Duration(milliseconds: 350),
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      width: isActive ? 28 : 8,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: isActive ? Colors.white : Colors.white.withOpacity(0.35),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    );
+                  }),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

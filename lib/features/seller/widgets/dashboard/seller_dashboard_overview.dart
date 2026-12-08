@@ -196,32 +196,39 @@ class SellerDashboardOverview extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Revenue', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        child: const Text('Daily', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        child: const Text('Weekly', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: const Color(0xFFCBD5E1)),
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    const Text('Revenue', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          child: const Text('Daily', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
                         ),
-                        child: const Text('Monthly', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-                      ),
-                    ],
-                  ),
-                ],
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          child: const Text('Weekly', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF1F5F9),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: const Color(0xFFCBD5E1)),
+                          ),
+                          child: const Text('Monthly', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
               SizedBox(
@@ -232,122 +239,145 @@ class SellerDashboardOverview extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('Mar 8', style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8))),
-                  Text('May 15', style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8))),
-                  Text('Nov 17', style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8))),
-                  Text('Nov 23', style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8))),
-                  Text('Nov 23', style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8))),
-                  Text('Frr 25', style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8))),
-                  Text('Nor 25', style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8))),
-                ],
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: const [
+                    Padding(padding: EdgeInsets.only(right: 14), child: Text('Mar 8', style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8)))),
+                    Padding(padding: EdgeInsets.only(right: 14), child: Text('May 15', style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8)))),
+                    Padding(padding: EdgeInsets.only(right: 14), child: Text('Nov 17', style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8)))),
+                    Padding(padding: EdgeInsets.only(right: 14), child: Text('Nov 23', style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8)))),
+                    Padding(padding: EdgeInsets.only(right: 14), child: Text('Nov 23', style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8)))),
+                    Padding(padding: EdgeInsets.only(right: 14), child: Text('Frr 25', style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8)))),
+                    Text('Nor 25', style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8))),
+                  ],
+                ),
               ),
             ],
           ),
         ),
         const SizedBox(height: 20),
 
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Best-selling products
-            Expanded(
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Best-selling products', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-                    const SizedBox(height: 12),
-                    if (products.isNotEmpty)
-                      ...products.take(4).map((p) {
-                        final val = double.tryParse(p.price) ?? 3500.0;
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 8.0),
-                          child: _buildProductRow(p.name, 'PKR ${(val * 1.1).toInt()}', 'PKR ${val.toInt()}'),
-                        );
-                      })
-                    else ...[
-                      _buildProductRow('Embroidered Cotton Kurta', 'PKR 3,500', 'PKR 3,500'),
-                      const SizedBox(height: 10),
-                      _buildProductRow('Embroidered Cotton Kurta', 'PKR 3,500', 'PKR 2,900'),
-                      const SizedBox(height: 10),
-                      _buildProductRow('Green Toner Kurta', 'PKR 3,600', 'PKR 3,500'),
-                      const SizedBox(height: 10),
-                      _buildProductRow('Embroidered Cotton Kurta', 'PKR 3,600', 'PKR 2,990'),
-                    ],
-                  ],
-                ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final bestSellingCard = Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
               ),
-            ),
-            const SizedBox(width: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Best-selling products', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                  const SizedBox(height: 12),
+                  if (products.isNotEmpty)
+                    ...products.take(4).map((p) {
+                      final val = double.tryParse(p.price) ?? 3500.0;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8.0),
+                        child: _buildProductRow(p.name, 'PKR ${(val * 1.1).toInt()}', 'PKR ${val.toInt()}'),
+                      );
+                    })
+                  else ...[
+                    _buildProductRow('Embroidered Cotton Kurta', 'PKR 3,500', 'PKR 3,500'),
+                    const SizedBox(height: 10),
+                    _buildProductRow('Embroidered Cotton Kurta', 'PKR 3,500', 'PKR 2,900'),
+                    const SizedBox(height: 10),
+                    _buildProductRow('Green Toner Kurta', 'PKR 3,600', 'PKR 3,500'),
+                    const SizedBox(height: 10),
+                    _buildProductRow('Embroidered Cotton Kurta', 'PKR 3,600', 'PKR 2,990'),
+                  ],
+                ],
+              ),
+            );
 
-            // Recent orders
-            Expanded(
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Recent orders', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-                    const SizedBox(height: 12),
-                    Table(
-                      columnWidths: const {
-                        0: FlexColumnWidth(1.2),
-                        1: FlexColumnWidth(1.2),
-                        2: FlexColumnWidth(1),
-                      },
-                      children: [
-                        const TableRow(
-                          children: [
-                            Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Order ID', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF64748B)))),
-                            Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Customer', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF64748B)))),
-                            Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Amount', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF64748B)))),
-                          ],
-                        ),
-                        if (orders.isNotEmpty)
-                          ...orders.take(4).map((o) => TableRow(
-                            children: [
-                              Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text('ORDR-${o.id.length > 5 ? o.id.substring(0, 5) : o.id}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF2563EB)))),
-                              Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(o.buyerName, style: const TextStyle(fontSize: 11, color: Color(0xFF334155)))),
-                              Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text('PKR ${o.productPrice.toInt()} >', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)))),
-                            ],
-                          ))
-                        else ...const [
-                          TableRow(
-                            children: [
-                              Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Text('ORDR-45123', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF2563EB)))),
-                              Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Text('Aisha Khan', style: TextStyle(fontSize: 11, color: Color(0xFF334155)))),
-                              Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Text('PKR 5,499 >', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)))),
-                            ],
-                          ),
-                          TableRow(
-                            children: [
-                              Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Text('ORDR-45129', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF2563EB)))),
-                              Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Text('Aisha Khan', style: TextStyle(fontSize: 11, color: Color(0xFF334155)))),
-                              Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Text('PKR 4,200 >', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)))),
-                            ],
-                          ),
-                        ],
-                      ],
-                    ),
-                  ],
-                ),
+            final recentOrdersCard = Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
               ),
-            ),
-          ],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Recent orders', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                  const SizedBox(height: 12),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minWidth: constraints.maxWidth < 550 ? 280.0 : 240.0,
+                      ),
+                      child: Table(
+                        columnWidths: const {
+                          0: IntrinsicColumnWidth(),
+                          1: IntrinsicColumnWidth(),
+                          2: IntrinsicColumnWidth(),
+                        },
+                        children: [
+                          const TableRow(
+                            children: [
+                              Padding(padding: EdgeInsets.only(bottom: 8, right: 16), child: Text('Order ID', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF64748B)))),
+                              Padding(padding: EdgeInsets.only(bottom: 8, right: 16), child: Text('Customer', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF64748B)))),
+                              Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Amount', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF64748B)))),
+                            ],
+                          ),
+                          if (orders.isNotEmpty)
+                            ...orders.take(4).map((o) => TableRow(
+                              children: [
+                                Padding(padding: const EdgeInsets.only(top: 6, bottom: 6, right: 16), child: Text('ORDR-${o.id.length > 5 ? o.id.substring(0, 5) : o.id}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF2563EB)))),
+                                Padding(padding: const EdgeInsets.only(top: 6, bottom: 6, right: 16), child: Text(o.buyerName, style: const TextStyle(fontSize: 11, color: Color(0xFF334155)))),
+                                Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text('PKR ${o.productPrice.toInt()} >', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)))),
+                              ],
+                            ))
+                          else ...const [
+                            TableRow(
+                              children: [
+                                Padding(padding: EdgeInsets.only(top: 6, bottom: 6, right: 16), child: Text('ORDR-45123', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF2563EB)))),
+                                Padding(padding: EdgeInsets.only(top: 6, bottom: 6, right: 16), child: Text('Aisha Khan', style: TextStyle(fontSize: 11, color: Color(0xFF334155)))),
+                                Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Text('PKR 5,499 >', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)))),
+                              ],
+                            ),
+                            TableRow(
+                              children: [
+                                Padding(padding: EdgeInsets.only(top: 6, bottom: 6, right: 16), child: Text('ORDR-45129', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF2563EB)))),
+                                Padding(padding: EdgeInsets.only(top: 6, bottom: 6, right: 16), child: Text('Aisha Khan', style: TextStyle(fontSize: 11, color: Color(0xFF334155)))),
+                                Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Text('PKR 4,200 >', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)))),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+
+            if (constraints.maxWidth < 580) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  bestSellingCard,
+                  const SizedBox(height: 16),
+                  recentOrdersCard,
+                ],
+              );
+            }
+
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: bestSellingCard),
+                const SizedBox(width: 16),
+                Expanded(child: recentOrdersCard),
+              ],
+            );
+          },
         ),
       ],
     );
@@ -561,34 +591,30 @@ class SellerDashboardOverview extends StatelessWidget {
           const SizedBox(height: 20),
 
           // Main Top KPI Row & Quick Actions Panel
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 6 KPI Metric Cards Grid
-              Expanded(
-                flex: 3,
-                child: GridView.count(
-                  crossAxisCount: 3,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisSpacing: 14,
-                  mainAxisSpacing: 14,
-                  childAspectRatio: 1.8,
-                  children: [
-                    _buildOverviewCard('Total sales', 'PKR 450,780', Icons.attach_money, const Color(0xFF2563EB)),
-                    _buildOverviewCard('New orders', '${myOrders.isNotEmpty ? myOrders.length : 12}', Icons.info_outline, const Color(0xFF2563EB)),
-                    _buildOverviewCard('Pending orders', '$pendingOrders', Icons.hourglass_empty_rounded, const Color(0xFFD97706)),
-                    _buildOverviewCard('Store visitors', '3,210', Icons.people_alt_outlined, const Color(0xFF059669)),
-                    _buildOverviewCard('Conversion rate', '2.8%', Icons.trending_up, const Color(0xFF2563EB)),
-                    _buildOverviewCard('Available balance', 'PKR 125,500', Icons.account_balance_wallet_outlined, const Color(0xFF059669)),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 16),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final w = constraints.maxWidth;
+              final cols = w >= 850 ? 3 : (w >= 480 ? 2 : 1);
+              final ratio = w >= 850 ? 1.8 : (w >= 480 ? 1.9 : 2.8);
+              final kpiGrid = GridView.count(
+                crossAxisCount: cols,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisSpacing: 14,
+                mainAxisSpacing: 14,
+                childAspectRatio: ratio,
+                children: [
+                  _buildOverviewCard('Total sales', 'PKR 450,780', Icons.attach_money, const Color(0xFF2563EB)),
+                  _buildOverviewCard('New orders', '${myOrders.isNotEmpty ? myOrders.length : 12}', Icons.info_outline, const Color(0xFF2563EB)),
+                  _buildOverviewCard('Pending orders', '$pendingOrders', Icons.hourglass_empty_rounded, const Color(0xFFD97706)),
+                  _buildOverviewCard('Store visitors', '3,210', Icons.people_alt_outlined, const Color(0xFF059669)),
+                  _buildOverviewCard('Conversion rate', '2.8%', Icons.trending_up, const Color(0xFF2563EB)),
+                  _buildOverviewCard('Available balance', 'PKR 125,500', Icons.account_balance_wallet_outlined, const Color(0xFF059669)),
+                ],
+              );
 
-              // Quick Actions Box
-              Container(
-                width: 240,
+              final quickActionsBox = Container(
+                width: w >= 850 ? 240 : double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: Colors.white,
@@ -658,8 +684,28 @@ class SellerDashboardOverview extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
-            ],
+              );
+
+              if (w < 850) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    kpiGrid,
+                    const SizedBox(height: 16),
+                    quickActionsBox,
+                  ],
+                );
+              }
+
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 3, child: kpiGrid),
+                  const SizedBox(width: 16),
+                  quickActionsBox,
+                ],
+              );
+            },
           ),
           const SizedBox(height: 24),
 

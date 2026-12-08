@@ -95,59 +95,71 @@ class _BuyerOnboardingCarouselScreenState extends State<BuyerOnboardingCarouselS
                     },
                     itemBuilder: (context, index) {
                       final slide = _slides[index];
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            // Top Illustration Container
-                            Container(
-                              height: 320,
-                              width: double.infinity,
-                              decoration: BoxDecoration(
-                                color: Colors.transparent,
-                                borderRadius: BorderRadius.circular(24),
-                              ),
-                              child: Center(
-                                child: slide['type'] == 'slide1'
-                                    ? _buildDeliveryTruckIllustrationSlide1()
-                                    : slide['type'] == 'slide2'
-                                        ? _buildMockupIllustrationSlide2()
-                                        : slide['type'] == 'slide3'
-                                            ? _buildSecureShoppingIllustrationSlide3()
-                                            : _buildGenericIllustration(slide['type']!),
-                              ),
-                            ),
-                            const SizedBox(height: 48),
+                      return LayoutBuilder(
+                        builder: (context, constraints) {
+                          final isCompactHeight = constraints.maxHeight < 460;
+                          final illusHeight = isCompactHeight ? (constraints.maxHeight * 0.48).clamp(140.0, 260.0) : 320.0;
+                          return SingleChildScrollView(
+                            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(minHeight: (constraints.maxHeight - 16).clamp(0.0, double.infinity)),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  // Top Illustration Container
+                                  Container(
+                                    height: illusHeight,
+                                    width: double.infinity,
+                                    decoration: BoxDecoration(
+                                      color: Colors.transparent,
+                                      borderRadius: BorderRadius.circular(24),
+                                    ),
+                                    child: Center(
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: slide['type'] == 'slide1'
+                                            ? _buildDeliveryTruckIllustrationSlide1()
+                                            : slide['type'] == 'slide2'
+                                                ? _buildMockupIllustrationSlide2()
+                                                : slide['type'] == 'slide3'
+                                                    ? _buildSecureShoppingIllustrationSlide3()
+                                                    : _buildGenericIllustration(slide['type']!),
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(height: isCompactHeight ? 20 : 48),
 
-                            // Title
-                            Text(
-                              slide['title']!,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF0F172A),
-                                letterSpacing: -0.5,
-                              ),
-                            ),
-                            const SizedBox(height: 14),
+                                  // Title
+                                  Text(
+                                    slide['title']!,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: isCompactHeight ? 22 : 28,
+                                      fontWeight: FontWeight.bold,
+                                      color: const Color(0xFF0F172A),
+                                      letterSpacing: -0.5,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 14),
 
-                            // Subtitle
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
-                              child: Text(
-                                slide['desc']!,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  color: Color(0xFF6B7280),
-                                  height: 1.4,
-                                ),
+                                  // Subtitle
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                                    child: Text(
+                                      slide['desc']!,
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        color: Color(0xFF6B7280),
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
-                        ),
+                          );
+                        },
                       );
                     },
                   ),

@@ -91,8 +91,15 @@ class _BuyerDynamicHomeScreenState extends State<BuyerDynamicHomeScreen> {
                   children: [
                     Icon(Icons.search, color: Color(0xFF004D40)),
                     SizedBox(width: 12),
-                    Text('Search 50,000+ products in Urdu or English...', style: TextStyle(color: Colors.grey, fontSize: 13)),
-                    Spacer(),
+                    Expanded(
+                      child: Text(
+                        'Search 50,000+ products in Urdu or English...',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: Colors.grey, fontSize: 13),
+                      ),
+                    ),
+                    SizedBox(width: 8),
                     Icon(Icons.mic, color: Colors.grey),
                     SizedBox(width: 8),
                     Icon(Icons.camera_alt, color: Colors.grey),
@@ -105,7 +112,7 @@ class _BuyerDynamicHomeScreenState extends State<BuyerDynamicHomeScreen> {
             // Hero Campaign Banner Slider
             Container(
               width: double.infinity,
-              height: 140,
+              constraints: const BoxConstraints(minHeight: 140),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [Color(0xFF004D40), Color(0xFF00796B)],
@@ -143,14 +150,19 @@ class _BuyerDynamicHomeScreenState extends State<BuyerDynamicHomeScreen> {
             const SizedBox(height: 20),
 
             // Quick Action Shortcuts Bar
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _buildShortcutItem(Icons.history, 'Buy Again', Colors.blue),
-                _buildShortcutItem(Icons.bolt, 'Flash Sale', Colors.amber.shade800),
-                _buildShortcutItem(Icons.local_shipping, 'Free Shipping', Colors.green),
-                _buildShortcutItem(Icons.storefront, 'Local Stores', Colors.purple),
-              ],
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                alignment: WrapAlignment.spaceAround,
+                children: [
+                  _buildShortcutItem(Icons.history, 'Buy Again', Colors.blue),
+                  _buildShortcutItem(Icons.bolt, 'Flash Sale', Colors.amber.shade800),
+                  _buildShortcutItem(Icons.local_shipping, 'Free Shipping', Colors.green),
+                  _buildShortcutItem(Icons.storefront, 'Local Stores', Colors.purple),
+                ],
+              ),
             ),
             const SizedBox(height: 20),
 
@@ -192,46 +204,57 @@ class _BuyerDynamicHomeScreenState extends State<BuyerDynamicHomeScreen> {
               const SizedBox(height: 12),
 
               // Products Grid
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: _flashProducts.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  childAspectRatio: 0.75,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                ),
-                itemBuilder: (context, index) {
-                  final p = _flashProducts[index];
-                  return Card(
-                    elevation: 2,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    child: Padding(
-                      padding: const EdgeInsets.all(12.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Center(
-                              child: Icon(p['imageIcon'] as IconData, size: 50, color: const Color(0xFF004D40)),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(p['title'] as String, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                          const SizedBox(height: 4),
-                          Row(
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final w = constraints.maxWidth;
+                  final cols = w >= 1000 ? 4 : (w >= 650 ? 3 : 2);
+                  final ratio = w < 380 ? 0.62 : (w < 600 ? 0.72 : 0.78);
+                  return GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: _flashProducts.length,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: cols,
+                      childAspectRatio: ratio,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                    ),
+                    itemBuilder: (context, index) {
+                      final p = _flashProducts[index];
+                      return Card(
+                        elevation: 2,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        child: Padding(
+                          padding: const EdgeInsets.all(12.0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(p['price'] as String, style: const TextStyle(color: Color(0xFF004D40), fontWeight: FontWeight.bold, fontSize: 13)),
-                              const SizedBox(width: 6),
-                              Text(p['originalPrice'] as String, style: const TextStyle(decoration: TextDecoration.lineThrough, color: Colors.grey, fontSize: 10)),
+                              Expanded(
+                                child: Center(
+                                  child: Icon(p['imageIcon'] as IconData, size: 50, color: const Color(0xFF004D40)),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(p['title'] as String, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(p['price'] as String, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF004D40), fontWeight: FontWeight.bold, fontSize: 13)),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(p['originalPrice'] as String, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(decoration: TextDecoration.lineThrough, color: Colors.grey, fontSize: 10)),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(p['reason'] as String, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.grey, fontSize: 9, fontStyle: FontStyle.italic)),
                             ],
                           ),
-                          const SizedBox(height: 4),
-                          Text(p['reason'] as String, style: const TextStyle(color: Colors.grey, fontSize: 9, fontStyle: FontStyle.italic)),
-                        ],
-                      ),
-                    ),
+                        ),
+                      );
+                    },
                   );
                 },
               ),

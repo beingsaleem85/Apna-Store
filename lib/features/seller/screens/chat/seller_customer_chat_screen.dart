@@ -242,140 +242,157 @@ class _SellerCustomerChatScreenState extends State<SellerCustomerChatScreen> {
                     ),
                   ),
                 )
-              : Row(
-                  children: [
-                    // Sidebar
-                    SizedBox(
-                      width: 320,
-                      child: Card(
-                        margin: EdgeInsets.zero,
-                        shape: const RoundedRectangleBorder(),
-                        child: ListView.separated(
-                          itemCount: _rooms.length,
-                          separatorBuilder: (ctx, i) => const Divider(height: 1),
-                          itemBuilder: (context, index) {
-                            final room = _rooms[index];
-                            final isSelected = _selectedRoom?.id == room.id;
+              : LayoutBuilder(
+                  builder: (context, constraints) {
+                    final isCompact = constraints.maxWidth < 700;
+                    final conversationList = Card(
+                      margin: EdgeInsets.zero,
+                      shape: const RoundedRectangleBorder(),
+                      child: ListView.separated(
+                        itemCount: _rooms.length,
+                        separatorBuilder: (ctx, i) => const Divider(height: 1),
+                        itemBuilder: (context, index) {
+                          final room = _rooms[index];
+                          final isSelected = _selectedRoom?.id == room.id;
 
-                            return ListTile(
-                              selected: isSelected,
-                              selectedTileColor: const Color(0xFF004D40).withOpacity(0.08),
-                              leading: CircleAvatar(
-                                backgroundColor: const Color(0xFF004D40),
-                                child: Text(
-                                  room.customerName.isNotEmpty ? room.customerName[0].toUpperCase() : 'C',
-                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                                ),
+                          return ListTile(
+                            selected: isSelected,
+                            selectedTileColor: const Color(0xFF004D40).withOpacity(0.08),
+                            leading: CircleAvatar(
+                              backgroundColor: const Color(0xFF004D40),
+                              child: Text(
+                                room.customerName.isNotEmpty ? room.customerName[0].toUpperCase() : 'C',
+                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                               ),
-                              title: Text(room.customerName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                              subtitle: Text(
-                                room.orderId != null ? 'Order: ${room.orderId}' : 'Product Inquiry',
-                                style: const TextStyle(fontSize: 11, color: Colors.grey),
-                              ),
-                              onTap: () {
-                                setState(() => _selectedRoom = room);
-                                _subscribeToRoom(room.id);
-                                _fetchMessages(room.id);
-                              },
-                            );
-                          },
-                        ),
+                            ),
+                            title: Text(room.customerName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                            subtitle: Text(
+                              room.orderId != null ? 'Order: ${room.orderId}' : 'Product Inquiry',
+                              style: const TextStyle(fontSize: 11, color: Colors.grey),
+                            ),
+                            onTap: () {
+                              setState(() => _selectedRoom = room);
+                              _subscribeToRoom(room.id);
+                              _fetchMessages(room.id);
+                            },
+                          );
+                        },
                       ),
-                    ),
-                    const VerticalDivider(width: 1),
+                    );
 
-                    // Chat Area
-                    Expanded(
-                      child: _selectedRoom == null
-                          ? const Center(child: Text('Select a conversation to start chatting.'))
-                          : Column(
-                              children: [
-                                // Chat header
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                                  color: Colors.grey.shade100,
-                                  child: Row(
-                                    children: [
-                                      const Icon(Icons.person, color: Color(0xFF004D40)),
+                    final chatPane = _selectedRoom == null
+                        ? const Center(child: Text('Select a conversation to start chatting.'))
+                        : Column(
+                            children: [
+                              // Chat header
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                color: Colors.grey.shade100,
+                                child: Row(
+                                  children: [
+                                    if (isCompact) ...[
+                                      IconButton(
+                                        icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF004D40)),
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                                        onPressed: () => setState(() => _selectedRoom = null),
+                                      ),
                                       const SizedBox(width: 8),
-                                      Text(
+                                    ],
+                                    const Icon(Icons.person, color: Color(0xFF004D40)),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
                                         _selectedRoom!.customerName,
+                                        overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
+                              ),
 
-                                // Messages
-                                Expanded(
-                                  child: _isLoadingMessages
-                                      ? const Center(child: CircularProgressIndicator())
-                                      : _messages.isEmpty
-                                          ? const Center(
-                                              child: Text('No messages yet in this inquiry. Reply below.', style: TextStyle(color: Colors.grey)),
-                                            )
-                                          : ListView.builder(
-                                              padding: const EdgeInsets.all(16),
-                                              itemCount: _messages.length,
-                                              itemBuilder: (context, index) {
-                                                final msg = _messages[index];
-                                                final isMe = msg.isSeller;
+                              // Messages
+                              Expanded(
+                                child: _isLoadingMessages
+                                    ? const Center(child: CircularProgressIndicator())
+                                    : _messages.isEmpty
+                                        ? const Center(
+                                            child: Text('No messages yet in this inquiry. Reply below.', style: TextStyle(color: Colors.grey)),
+                                          )
+                                        : ListView.builder(
+                                            padding: const EdgeInsets.all(16),
+                                            itemCount: _messages.length,
+                                            itemBuilder: (context, index) {
+                                              final msg = _messages[index];
+                                              final isMe = msg.isSeller;
 
-                                                return Align(
-                                                  alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-                                                  child: Container(
-                                                    margin: const EdgeInsets.only(bottom: 8),
-                                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                                                    constraints: const BoxConstraints(maxWidth: 400),
-                                                    decoration: BoxDecoration(
-                                                      color: isMe ? const Color(0xFF004D40) : Colors.grey.shade200,
-                                                      borderRadius: BorderRadius.circular(12),
-                                                    ),
-                                                    child: Text(
-                                                      msg.text,
-                                                      style: TextStyle(
-                                                        color: isMe ? Colors.white : Colors.black87,
-                                                        fontSize: 13,
-                                                      ),
+                                              return Align(
+                                                alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+                                                child: Container(
+                                                  margin: const EdgeInsets.only(bottom: 8),
+                                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                                                  constraints: const BoxConstraints(maxWidth: 400),
+                                                  decoration: BoxDecoration(
+                                                    color: isMe ? const Color(0xFF004D40) : Colors.grey.shade200,
+                                                    borderRadius: BorderRadius.circular(12),
+                                                  ),
+                                                  child: Text(
+                                                    msg.text,
+                                                    style: TextStyle(
+                                                      color: isMe ? Colors.white : Colors.black87,
+                                                      fontSize: 13,
                                                     ),
                                                   ),
-                                                );
-                                              },
-                                            ),
-                                ),
-
-                                // Input bar
-                                Container(
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    border: Border(top: BorderSide(color: Colors.grey.shade300)),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: TextField(
-                                          controller: _msgController,
-                                          decoration: const InputDecoration(
-                                            hintText: 'Type your reply...',
-                                            border: OutlineInputBorder(),
-                                            contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                                                ),
+                                              );
+                                            },
                                           ),
-                                          onSubmitted: (_) => _sendMessage(),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      IconButton(
-                                        icon: const Icon(Icons.send, color: Color(0xFF004D40)),
-                                        onPressed: _sendMessage,
-                                      ),
-                                    ],
-                                  ),
+                              ),
+
+                              // Input bar
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  border: Border(top: BorderSide(color: Colors.grey.shade300)),
                                 ),
-                              ],
-                            ),
-                    ),
-                  ],
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: TextField(
+                                        controller: _msgController,
+                                        decoration: const InputDecoration(
+                                          hintText: 'Type your reply...',
+                                          border: OutlineInputBorder(),
+                                          contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                                        ),
+                                        onSubmitted: (_) => _sendMessage(),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    IconButton(
+                                      icon: const Icon(Icons.send, color: Color(0xFF004D40)),
+                                      onPressed: _sendMessage,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          );
+
+                    if (isCompact) {
+                      return _selectedRoom == null ? conversationList : chatPane;
+                    }
+
+                    return Row(
+                      children: [
+                        SizedBox(width: 320, child: conversationList),
+                        const VerticalDivider(width: 1),
+                        Expanded(child: chatPane),
+                      ],
+                    );
+                  },
                 ),
     );
   }

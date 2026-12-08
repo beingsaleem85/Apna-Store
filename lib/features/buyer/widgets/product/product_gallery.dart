@@ -24,6 +24,7 @@ class _ProductGalleryState extends State<ProductGallery> {
 
   @override
   Widget build(BuildContext context) {
+    final galleryHeight = MediaQuery.of(context).size.width < 600 ? 280.0 : 400.0;
     return Column(
       children: [
         // Large Main Image Container with Lens Zoom
@@ -36,7 +37,7 @@ class _ProductGalleryState extends State<ProductGallery> {
           },
           onHover: (event) {
             const containerWidth = 400.0;
-            const containerHeight = 400.0;
+            final containerHeight = galleryHeight;
             final localPos = event.localPosition;
             final alignX = ((localPos.dx / containerWidth) * 2 - 1).clamp(-1.0, 1.0);
             final alignY = ((localPos.dy / containerHeight) * 2 - 1).clamp(-1.0, 1.0);
@@ -51,7 +52,7 @@ class _ProductGalleryState extends State<ProductGallery> {
             });
           },
           child: Container(
-            height: 400,
+            height: galleryHeight,
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
@@ -158,51 +159,54 @@ class _ProductGalleryState extends State<ProductGallery> {
         const SizedBox(height: 16),
 
         // Thumbnail Bar Below Main Image
-        Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: List.generate(widget.productImages.length, (idx) {
-            final isSelected = idx == widget.selectedImageIndex;
-            final isLast = idx == widget.productImages.length - 1;
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: List.generate(widget.productImages.length, (idx) {
+              final isSelected = idx == widget.selectedImageIndex;
+              final isLast = idx == widget.productImages.length - 1;
 
-              return Padding(
-                padding: EdgeInsets.only(right: isLast ? 0 : 8.0),
-                child: MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  onEnter: (_) => widget.onImageSelected(idx),
-                  child: GestureDetector(
-                    onTap: () => widget.onImageSelected(idx),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 150),
-                      height: 70,
-                      width: 80, // Fixed width to prevent stretching
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: isSelected ? const Color(0xFF0F172A) : const Color(0xFFE2E8F0),
-                          width: isSelected ? 2.5 : 1,
+                return Padding(
+                  padding: EdgeInsets.only(right: isLast ? 0 : 8.0),
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    onEnter: (_) => widget.onImageSelected(idx),
+                    child: GestureDetector(
+                      onTap: () => widget.onImageSelected(idx),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 150),
+                        height: 70,
+                        width: 80, // Fixed width to prevent stretching
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: isSelected ? const Color(0xFF0F172A) : const Color(0xFFE2E8F0),
+                            width: isSelected ? 2.5 : 1,
+                          ),
+                          boxShadow: isSelected
+                              ? [BoxShadow(color: const Color(0xFF0F172A).withOpacity(0.18), blurRadius: 8, offset: const Offset(0, 2))]
+                              : null,
                         ),
-                        boxShadow: isSelected
-                            ? [BoxShadow(color: const Color(0xFF0F172A).withOpacity(0.18), blurRadius: 8, offset: const Offset(0, 2))]
-                            : null,
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Center(
-                          child: Image.network(
-                            widget.productImages[idx],
-                            fit: BoxFit.cover,
-                            width: double.infinity,
-                            height: double.infinity,
-                            errorBuilder: (_, __, ___) => Container(color: const Color(0xFFF1F5F9)),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Center(
+                            child: Image.network(
+                              widget.productImages[idx],
+                              fit: BoxFit.cover,
+                              width: double.infinity,
+                              height: double.infinity,
+                              errorBuilder: (_, __, ___) => Container(color: const Color(0xFFF1F5F9)),
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              );
-          }),
+                );
+            }),
+          ),
         ),
       ],
     );

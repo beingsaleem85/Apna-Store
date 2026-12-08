@@ -192,7 +192,7 @@ class BuyerResponsiveProductGrid extends StatelessWidget {
               crossAxisCount: 3,
               mainAxisSpacing: 14,
               crossAxisSpacing: 14,
-              childAspectRatio: 0.65,
+              childAspectRatio: 0.58,
             ),
             itemCount: products.length,
             itemBuilder: (context, index) {
@@ -203,11 +203,11 @@ class BuyerResponsiveProductGrid extends StatelessWidget {
           return GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
-              childAspectRatio: 0.62,
+              childAspectRatio: constraints.maxWidth < 380 ? 0.52 : 0.58,
             ),
             itemCount: products.length,
             itemBuilder: (context, index) {

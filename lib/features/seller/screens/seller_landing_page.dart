@@ -116,44 +116,52 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
   // HEADER / NAVBAR
   // ==========================================
   PreferredSizeWidget _buildHeader(BuildContext context, bool isDesktop) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isCompact = screenWidth < 480;
     return AppBar(
       backgroundColor: Colors.white,
       elevation: 2,
       shadowColor: Colors.black.withOpacity(0.05),
-      titleSpacing: isDesktop ? 40 : 16,
+      titleSpacing: isDesktop ? 40 : (isCompact ? 10 : 16),
       title: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: EdgeInsets.all(isCompact ? 6 : 8),
             decoration: BoxDecoration(
               color: AppTheme.primaryGreen,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(Icons.storefront, color: Colors.white, size: 24),
+            child: Icon(Icons.storefront, color: Colors.white, size: isCompact ? 18 : 24),
           ),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Elegant',
-                style: TextStyle(
-                  color: AppTheme.primaryGreen,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                  height: 1.1,
+          SizedBox(width: isCompact ? 8 : 12),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Elegant',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: AppTheme.primaryGreen,
+                    fontWeight: FontWeight.bold,
+                    fontSize: isCompact ? 15 : 18,
+                    height: 1.1,
+                  ),
                 ),
-              ),
-              Text(
-                'SELLER CENTER',
-                style: TextStyle(
-                  color: AppTheme.secondaryGold,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 10,
-                  letterSpacing: 1.2,
+                Text(
+                  'SELLER CENTER',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: AppTheme.secondaryGold,
+                    fontWeight: FontWeight.w800,
+                    fontSize: isCompact ? 8 : 10,
+                    letterSpacing: 1.0,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -191,23 +199,27 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
             foregroundColor: AppTheme.primaryGreen,
             side: const BorderSide(color: AppTheme.primaryGreen, width: 1.5),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            padding: EdgeInsets.symmetric(horizontal: isCompact ? 10 : 20, vertical: isCompact ? 8 : 12),
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
-          child: const Text('Login', style: TextStyle(fontWeight: FontWeight.bold)),
+          child: Text('Login', style: TextStyle(fontWeight: FontWeight.bold, fontSize: isCompact ? 12 : 14)),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: isCompact ? 6 : 12),
         ElevatedButton(
           onPressed: () => Navigator.pushNamed(context, '/seller/register'),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppTheme.primaryGreen,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            padding: EdgeInsets.symmetric(horizontal: isCompact ? 10 : 20, vertical: isCompact ? 8 : 12),
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             elevation: 0,
           ),
-          child: const Text('Register Now', style: TextStyle(fontWeight: FontWeight.bold)),
+          child: Text('Register Now', style: TextStyle(fontWeight: FontWeight.bold, fontSize: isCompact ? 12 : 14)),
         ),
-        SizedBox(width: isDesktop ? 40 : 16),
+        SizedBox(width: isDesktop ? 40 : (isCompact ? 8 : 16)),
       ],
     );
   }
@@ -254,6 +266,8 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
   }
 
   Widget _buildHeroLeftText(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth < 600;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -269,35 +283,37 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
             children: [
               Icon(Icons.stars_rounded, color: AppTheme.secondaryGold, size: 18),
               const SizedBox(width: 8),
-              Text(
-                'GROWTH POWERED BY ELEGANT MARKETPLACE',
-                style: TextStyle(
-                  color: AppTheme.secondaryGold,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                  letterSpacing: 1,
+              Flexible(
+                child: Text(
+                  'GROWTH POWERED BY ELEGANT MARKETPLACE',
+                  style: TextStyle(
+                    color: AppTheme.secondaryGold,
+                    fontWeight: FontWeight.bold,
+                    fontSize: isMobile ? 10 : 12,
+                    letterSpacing: 1,
+                  ),
                 ),
               ),
             ],
           ),
         ),
         const SizedBox(height: 20),
-        const Text(
+        Text(
           'Start Selling with\nElegant Marketplace',
           style: TextStyle(
             color: Colors.white,
-            fontSize: 42,
+            fontSize: isMobile ? 30 : 42,
             fontWeight: FontWeight.w800,
             height: 1.2,
             letterSpacing: -0.5,
           ),
         ),
         const SizedBox(height: 20),
-        const Text(
+        Text(
           'Join thousands of successful entrepreneurs and business owners across Pakistan. Reach millions of active buyers with low transparent commissions, fast payouts, and dedicated seller support.',
           style: TextStyle(
             color: Colors.white70,
-            fontSize: 16,
+            fontSize: isMobile ? 14 : 16,
             height: 1.6,
           ),
         ),
@@ -332,12 +348,15 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
           ],
         ),
         const SizedBox(height: 40),
-        Row(
+        Wrap(
+          spacing: isMobile ? 20 : 24,
+          runSpacing: 16,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             _buildHeroStat('15,000+', 'Active Sellers'),
-            Container(height: 30, width: 1, color: Colors.white24, margin: const EdgeInsets.symmetric(horizontal: 24)),
+            if (!isMobile) Container(height: 30, width: 1, color: Colors.white24),
             _buildHeroStat('150+', 'Cities Covered'),
-            Container(height: 30, width: 1, color: Colors.white24, margin: const EdgeInsets.symmetric(horizontal: 24)),
+            if (!isMobile) Container(height: 30, width: 1, color: Colors.white24),
             _buildHeroStat('99.2%', 'On-Time Payouts'),
           ],
         ),
@@ -381,18 +400,20 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
                     child: const Icon(Icons.lock_open_rounded, color: AppTheme.primaryGreen, size: 24),
                   ),
                   const SizedBox(width: 14),
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Seller Login',
-                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppTheme.darkText),
-                      ),
-                      Text(
-                        'Access your merchant dashboard',
-                        style: TextStyle(fontSize: 12, color: AppTheme.lightText),
-                      ),
-                    ],
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Seller Login',
+                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppTheme.darkText),
+                        ),
+                        Text(
+                          'Access your merchant dashboard',
+                          style: TextStyle(fontSize: 12, color: AppTheme.lightText),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -422,8 +443,11 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
               const SizedBox(height: 18),
 
               // Password Field
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   const Text('Password', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.darkText)),
                   GestureDetector(
@@ -528,8 +552,9 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
               ),
               const SizedBox(height: 20),
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   const Text('Don\'t have a store yet?', style: TextStyle(color: AppTheme.lightText, fontSize: 13)),
                   TextButton(
@@ -584,17 +609,10 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
             children: [
               _buildSectionHeader('Why Sell on Elegant Marketplace?', 'Everything you need to grow your retail business online nationwide'),
               const SizedBox(height: 50),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
+              _buildResponsiveCardGrid(
                 itemCount: benefits.length,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: isDesktop ? 4 : (MediaQuery.of(context).size.width > 600 ? 2 : 1),
-                  crossAxisSpacing: 24,
-                  mainAxisSpacing: 24,
-                  childAspectRatio: 1.15,
-                ),
-                itemBuilder: (context, index) {
+                crossAxisCount: isDesktop ? 4 : (MediaQuery.of(context).size.width > 600 ? 2 : 1),
+                itemBuilder: (index) {
                   final b = benefits[index];
                   return Card(
                     elevation: 0,
@@ -666,17 +684,10 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
             children: [
               _buildSectionHeader('How to Start Selling in 6 Easy Steps', 'Launch your online shop today with zero technical hassle'),
               const SizedBox(height: 50),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
+              _buildResponsiveCardGrid(
                 itemCount: steps.length,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: isDesktop ? 3 : (MediaQuery.of(context).size.width > 600 ? 2 : 1),
-                  crossAxisSpacing: 24,
-                  mainAxisSpacing: 24,
-                  childAspectRatio: 1.35,
-                ),
-                itemBuilder: (context, index) {
+                crossAxisCount: isDesktop ? 3 : (MediaQuery.of(context).size.width > 600 ? 2 : 1),
+                itemBuilder: (index) {
                   final s = steps[index];
                   return Card(
                     elevation: 2,
@@ -779,17 +790,10 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
             children: [
               _buildSectionHeader('Seller Success Stories', 'Real merchants growing their revenue every single day on Elegant Marketplace'),
               const SizedBox(height: 50),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
+              _buildResponsiveCardGrid(
                 itemCount: stories.length,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: isDesktop ? 3 : 1,
-                  crossAxisSpacing: 24,
-                  mainAxisSpacing: 24,
-                  childAspectRatio: 0.95,
-                ),
-                itemBuilder: (context, index) {
+                crossAxisCount: isDesktop ? 3 : 1,
+                itemBuilder: (index) {
                   final st = stories[index];
                   return Card(
                     elevation: 4,
@@ -797,7 +801,7 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                     color: Colors.white,
                     child: Padding(
-                      padding: const EdgeInsets.all(28.0),
+                      padding: const EdgeInsets.all(24.0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -821,13 +825,17 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
                           ),
                           const SizedBox(height: 20),
                           Container(
+                            width: double.infinity,
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: const Color(0xFFF8FAFC),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -921,17 +929,10 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
             children: [
               _buildSectionHeader('Exclusive Seller Programs', 'Tailored marketplace growth programs designed for every stage of your business'),
               const SizedBox(height: 50),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
+              _buildResponsiveCardGrid(
                 itemCount: programs.length,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: isDesktop ? 3 : (MediaQuery.of(context).size.width > 600 ? 2 : 1),
-                  crossAxisSpacing: 24,
-                  mainAxisSpacing: 24,
-                  childAspectRatio: 1.1,
-                ),
-                itemBuilder: (context, index) {
+                crossAxisCount: isDesktop ? 3 : (MediaQuery.of(context).size.width > 600 ? 2 : 1),
+                itemBuilder: (index) {
                   final p = programs[index];
                   final color = p['color'] as Color;
                   return Card(
@@ -944,22 +945,28 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Icon(p['icon'] as IconData, color: color, size: 36),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: color.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(12),
+                          SizedBox(
+                            width: double.infinity,
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Icon(p['icon'] as IconData, color: color, size: 36),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: color.withOpacity(0.1),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Text(
+                                    p['badge'] as String,
+                                    style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 10),
+                                  ),
                                 ),
-                                child: Text(
-                                  p['badge'] as String,
-                                  style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 10),
-                                ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                           const SizedBox(height: 20),
                           Text(
@@ -971,7 +978,7 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
                             p['desc'] as String,
                             style: const TextStyle(fontSize: 13, color: AppTheme.lightText, height: 1.4),
                           ),
-                          const Spacer(),
+                          const SizedBox(height: 14),
                           TextButton.icon(
                             onPressed: () => Navigator.pushNamed(context, '/seller/register'),
                             icon: const Text('Learn More', style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryGreen)),
@@ -1018,17 +1025,10 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
             children: [
               _buildSectionHeader('Seller Learning & Support Resources', 'Everything you need to boost your knowledge and operate smoothly'),
               const SizedBox(height: 50),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
+              _buildResponsiveCardGrid(
                 itemCount: resources.length,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: isDesktop ? 3 : (MediaQuery.of(context).size.width > 600 ? 2 : 1),
-                  crossAxisSpacing: 24,
-                  mainAxisSpacing: 24,
-                  childAspectRatio: 1.25,
-                ),
-                itemBuilder: (context, index) {
+                crossAxisCount: isDesktop ? 3 : (MediaQuery.of(context).size.width > 600 ? 2 : 1),
+                itemBuilder: (index) {
                   final r = resources[index];
                   return Card(
                     elevation: 0,
@@ -1264,9 +1264,11 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
                               child: const Icon(Icons.storefront, color: Colors.white, size: 20),
                             ),
                             const SizedBox(width: 10),
-                            const Text(
-                              'Elegant Marketplace Seller Center',
-                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                            const Expanded(
+                              child: Text(
+                                'Elegant Marketplace Seller Center',
+                                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                              ),
                             ),
                           ],
                         ),
@@ -1276,14 +1278,13 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
                           style: TextStyle(color: Colors.white60, fontSize: 12, height: 1.6),
                         ),
                         const SizedBox(height: 20),
-                        Row(
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 8,
                           children: [
                             _buildSocialIcon('https://img.icons8.com/color/48/facebook-new.png'),
-                            const SizedBox(width: 10),
                             _buildSocialIcon('https://img.icons8.com/color/48/instagram-new.png'),
-                            const SizedBox(width: 10),
                             _buildSocialIcon('https://img.icons8.com/color/48/youtube-play.png'),
-                            const SizedBox(width: 10),
                             _buildSocialIcon('https://img.icons8.com/color/48/whatsapp.png'),
                           ],
                         ),
@@ -1323,27 +1324,31 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
               const SizedBox(height: 40),
               const Divider(color: Colors.white12),
               const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    '© 2026 Elegant Marketplace. All rights reserved.',
-                    style: TextStyle(color: Colors.white38, fontSize: 12),
-                  ),
-                  Row(
-                    children: [
-                      _buildPaymentBadge('assets/images/paypak.png'),
-                      const SizedBox(width: 8),
-                      _buildPaymentBadge('assets/images/jazzcash.png'),
-                      const SizedBox(width: 8),
-                      _buildPaymentBadge('assets/images/easypaisa.png'),
-                      const SizedBox(width: 8),
-                      _buildPaymentBadge('https://img.icons8.com/color/48/visa.png', isNetwork: true),
-                      const SizedBox(width: 8),
-                      _buildPaymentBadge('https://img.icons8.com/color/48/mastercard.png', isNetwork: true),
-                    ],
-                  ),
-                ],
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  spacing: 16,
+                  runSpacing: 12,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    const Text(
+                      '© 2026 Elegant Marketplace. All rights reserved.',
+                      style: TextStyle(color: Colors.white38, fontSize: 12),
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        _buildPaymentBadge('assets/images/paypak.png'),
+                        _buildPaymentBadge('assets/images/jazzcash.png'),
+                        _buildPaymentBadge('assets/images/easypaisa.png'),
+                        _buildPaymentBadge('https://img.icons8.com/color/48/visa.png', isNetwork: true),
+                        _buildPaymentBadge('https://img.icons8.com/color/48/mastercard.png', isNetwork: true),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -1394,6 +1399,48 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
       child: ClipOval(
         child: isNetwork ? Image.network(path, fit: BoxFit.contain) : Image.asset(path, fit: BoxFit.contain),
       ),
+    );
+  }
+
+  Widget _buildResponsiveCardGrid({
+    required int itemCount,
+    required int crossAxisCount,
+    required Widget Function(int index) itemBuilder,
+    double spacing = 24,
+  }) {
+    if (crossAxisCount <= 1) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: List.generate(
+          itemCount,
+          (i) => Padding(
+            padding: EdgeInsets.only(bottom: i == itemCount - 1 ? 0 : spacing),
+            child: itemBuilder(i),
+          ),
+        ),
+      );
+    }
+    final rows = (itemCount / crossAxisCount).ceil();
+    return Column(
+      children: List.generate(rows, (rowIndex) {
+        return Padding(
+          padding: EdgeInsets.only(bottom: rowIndex == rows - 1 ? 0 : spacing),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: List.generate(crossAxisCount, (colIndex) {
+                final idx = rowIndex * crossAxisCount + colIndex;
+                return Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(right: colIndex == crossAxisCount - 1 ? 0 : spacing),
+                    child: idx < itemCount ? itemBuilder(idx) : const SizedBox.shrink(),
+                  ),
+                );
+              }),
+            ),
+          ),
+        );
+      }),
     );
   }
 

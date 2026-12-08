@@ -109,16 +109,18 @@ class _BuyerCartCheckoutScreenState extends State<BuyerCartCheckoutScreen> {
               child: Center(
                 child: Container(
                   constraints: const BoxConstraints(maxWidth: 1280),
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      // Back Navigation Arrow Button
-                      Row(
+                  padding: EdgeInsets.symmetric(horizontal: screenWidth < 600 ? 12 : 24, vertical: 12),
+                  child: Builder(
+                    builder: (context) {
+                      final isCompact = screenWidth < 540;
+                      final brandRow = Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
                             icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF0F172A), size: 22),
                             tooltip: 'Back to Previous Page',
+                            constraints: isCompact ? const BoxConstraints(minWidth: 34, minHeight: 34) : null,
+                            padding: isCompact ? EdgeInsets.zero : const EdgeInsets.all(8),
                             onPressed: () {
                               if (Navigator.canPop(context)) {
                                 Navigator.pop(context);
@@ -127,70 +129,75 @@ class _BuyerCartCheckoutScreenState extends State<BuyerCartCheckoutScreen> {
                               }
                             },
                           ),
-                          const SizedBox(width: 8),
-                          InkWell(
-                            onTap: () => Navigator.pushReplacementNamed(context, '/'),
-                            child: Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF059669),
-                                    borderRadius: BorderRadius.circular(8),
+                          SizedBox(width: isCompact ? 4 : 8),
+                          Flexible(
+                            child: InkWell(
+                              onTap: () => Navigator.pushReplacementNamed(context, '/'),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    padding: EdgeInsets.all(isCompact ? 6 : 8),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF059669),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Icon(Icons.shopping_bag_outlined, color: Colors.white, size: isCompact ? 18 : 20),
                                   ),
-                                  child: const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 20),
-                                ),
-                                const SizedBox(width: 10),
-                                const Text(
-                                  'Elegant Marketplace',
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w900,
-                                    color: Color(0xFF0F172A),
-                                    letterSpacing: -0.5,
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      'Elegant Marketplace',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: isCompact ? 16 : 20,
+                                        fontWeight: FontWeight.w900,
+                                        color: const Color(0xFF0F172A),
+                                        letterSpacing: -0.5,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ],
-                      ),
+                      );
 
-                      // Search Input (Desktop)
-                      if (screenWidth > 768)
-                        Container(
-                          width: 440,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF1F5F9),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFFCBD5E1)),
-                          ),
-                          child: Row(
-                            children: const [
-                              SizedBox(width: 12),
-                              Icon(Icons.search, size: 18, color: Color(0xFF64748B)),
-                              SizedBox(width: 8),
-                              Expanded(
-                                child: TextField(
-                                  decoration: InputDecoration(
-                                    hintText: 'Search products, brands and categories...',
-                                    hintStyle: TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
-                                    border: InputBorder.none,
-                                    isDense: true,
-                                  ),
+                      final searchWidget = Container(
+                        constraints: const BoxConstraints(maxWidth: 440),
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF1F5F9),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFFCBD5E1)),
+                        ),
+                        child: Row(
+                          children: const [
+                            SizedBox(width: 12),
+                            Icon(Icons.search, size: 18, color: Color(0xFF64748B)),
+                            SizedBox(width: 8),
+                            Expanded(
+                              child: TextField(
+                                decoration: InputDecoration(
+                                  hintText: 'Search products, brands and categories...',
+                                  hintStyle: TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
+                                  border: InputBorder.none,
+                                  isDense: true,
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
+                      );
 
-                      // Right Action Badges
-                      Row(
+                      final rightBadges = Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           InkWell(
                             onTap: () => Navigator.pushNamed(context, '/buyer/wishlist'),
                             child: Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 const Icon(Icons.favorite_border, size: 20, color: Color(0xFF334155)),
                                 const SizedBox(width: 4),
@@ -198,8 +205,9 @@ class _BuyerCartCheckoutScreenState extends State<BuyerCartCheckoutScreen> {
                               ],
                             ),
                           ),
-                          const SizedBox(width: 20),
+                          SizedBox(width: isCompact ? 12 : 20),
                           Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               Stack(
                                 clipBehavior: Clip.none,
@@ -224,8 +232,39 @@ class _BuyerCartCheckoutScreenState extends State<BuyerCartCheckoutScreen> {
                             ],
                           ),
                         ],
-                      ),
-                    ],
+                      );
+
+                      if (screenWidth < 850) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Wrap(
+                              spacing: 12,
+                              runSpacing: 8,
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                brandRow,
+                                rightBadges,
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            searchWidget,
+                          ],
+                        );
+                      }
+
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          brandRow,
+                          const SizedBox(width: 16),
+                          Expanded(child: Center(child: searchWidget)),
+                          const SizedBox(width: 16),
+                          rightBadges,
+                        ],
+                      );
+                    },
                   ),
                 ),
               ),
@@ -260,7 +299,7 @@ class _BuyerCartCheckoutScreenState extends State<BuyerCartCheckoutScreen> {
             Center(
               child: Container(
                 constraints: const BoxConstraints(maxWidth: 1280),
-                padding: const EdgeInsets.symmetric(horizontal: 24),
+                padding: EdgeInsets.symmetric(horizontal: screenWidth < 600 ? 12 : 24),
                 child: cartItemsList.isEmpty
                     ? _buildEmptyCartView(context)
                     : LayoutBuilder(
@@ -439,18 +478,24 @@ class _BuyerCartCheckoutScreenState extends State<BuyerCartCheckoutScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Cart Items (${cartItems.fold(0, (sum, i) => sum + i.quantity)})',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
-              ),
-              Text(
-                'From $uniqueStoresCount ${uniqueStoresCount == 1 ? "Seller Store" : "Seller Stores"}',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w500),
-              ),
-            ],
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  'Cart Items (${cartItems.fold(0, (sum, i) => sum + i.quantity)})',
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                ),
+                Text(
+                  'From $uniqueStoresCount ${uniqueStoresCount == 1 ? "Seller Store" : "Seller Stores"}',
+                  style: const TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w500),
+                ),
+              ],
+            ),
           ),
           const Divider(height: 24, color: Color(0xFFF1F5F9)),
 
@@ -466,15 +511,16 @@ class _BuyerCartCheckoutScreenState extends State<BuyerCartCheckoutScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Store Header
-                  Row(
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       const Icon(Icons.storefront_rounded, size: 16, color: Color(0xFF059669)),
-                      const SizedBox(width: 6),
                       Text(
                         item.storeName,
                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A)),
                       ),
-                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
@@ -491,125 +537,151 @@ class _BuyerCartCheckoutScreenState extends State<BuyerCartCheckoutScreen> {
                   const SizedBox(height: 12),
 
                   // Item Details Row
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Product Thumbnail
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: Image.network(
-                          item.imageUrl,
-                          width: 80,
-                          height: 80,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(
-                            width: 80,
-                            height: 80,
-                            color: const Color(0xFFF1F5F9),
-                            child: const Icon(Icons.shopping_bag_outlined, color: Color(0xFF64748B)),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                        final isNarrowItem = constraints.maxWidth < 380;
+                        final thumbSize = isNarrowItem ? 62.0 : 80.0;
+                        final qtySelector = Container(
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFFCBD5E1)),
                           ),
-                        ),
-                      ),
-                      const SizedBox(width: 14),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              InkWell(
+                                onTap: () {
+                                  if (item.quantity > 1) {
+                                    state.removeSingleFromCart(item.id);
+                                  }
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.all(6),
+                                  child: Icon(
+                                    Icons.remove,
+                                    size: 16,
+                                    color: item.quantity > 1 ? const Color(0xFF0F172A) : const Color(0xFFCBD5E1),
+                                  ),
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10),
+                                child: Text(
+                                  '${item.quantity}',
+                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                                ),
+                              ),
+                              InkWell(
+                                onTap: () {
+                                  if (item.productRef != null) {
+                                    state.addToCart(item.productRef!);
+                                  }
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.all(6),
+                                  child: const Icon(Icons.add, size: 16, color: Color(0xFF0F172A)),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
 
-                      // Title, Variant, Price
-                      Expanded(
-                        child: Column(
+                        return Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              item.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A), height: 1.3),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Variant: ${item.variant}',
-                              style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'PKR ${item.price.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
-                              style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF059669), fontSize: 15),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      // Quantity Selector
-                      Container(
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFFCBD5E1)),
-                        ),
-                        child: Row(
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                if (item.quantity > 1) {
-                                  state.removeSingleFromCart(item.id);
-                                }
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.all(6),
-                                child: Icon(
-                                  Icons.remove,
-                                  size: 16,
-                                  color: item.quantity > 1 ? const Color(0xFF0F172A) : const Color(0xFFCBD5E1),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: Image.network(
+                                item.imageUrl,
+                                width: thumbSize,
+                                height: thumbSize,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Container(
+                                  width: thumbSize,
+                                  height: thumbSize,
+                                  color: const Color(0xFFF1F5F9),
+                                  child: const Icon(Icons.shopping_bag_outlined, color: Color(0xFF64748B)),
                                 ),
                               ),
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10),
-                              child: Text(
-                                '${item.quantity}',
-                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                            SizedBox(width: isNarrowItem ? 10 : 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A), height: 1.3),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Variant: ${item.variant}',
+                                    style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  if (isNarrowItem)
+                                    Wrap(
+                                      spacing: 8,
+                                      runSpacing: 6,
+                                      crossAxisAlignment: WrapCrossAlignment.center,
+                                      alignment: WrapAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          'PKR ${item.price.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
+                                          style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF059669), fontSize: 14),
+                                        ),
+                                        qtySelector,
+                                      ],
+                                    )
+                                  else
+                                    Text(
+                                      'PKR ${item.price.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
+                                      style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF059669), fontSize: 15),
+                                    ),
+                                ],
                               ),
                             ),
-                            InkWell(
-                              onTap: () {
-                                if (item.productRef != null) {
-                                  state.addToCart(item.productRef!);
-                                }
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.all(6),
-                                child: const Icon(Icons.add, size: 16, color: Color(0xFF0F172A)),
-                              ),
-                            ),
+                            if (!isNarrowItem) ...[
+                              const SizedBox(width: 8),
+                              qtySelector,
+                            ],
                           ],
-                        ),
-                      ),
-                    ],
-                  ),
+                        );
+                      },
+                    ),
                   const SizedBox(height: 10),
 
                   // Action Links: Save for Later & Remove
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      TextButton.icon(
-                        icon: const Icon(Icons.bookmark_border_rounded, size: 15, color: Color(0xFF475569)),
-                        label: const Text('Save for Later', style: TextStyle(fontSize: 12, color: Color(0xFF475569))),
-                        onPressed: () {
-                          setState(() {
-                            _savedForLater.add(item);
-                          });
-                          state.removeFromCart(item.id);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Item moved to Saved for Later!'), backgroundColor: Color(0xFF059669)),
-                          );
-                        },
-                      ),
-                      const SizedBox(width: 12),
-                      TextButton.icon(
-                        icon: const Icon(Icons.delete_outline_rounded, size: 15, color: Color(0xFFEF4444)),
-                        label: const Text('Remove', style: TextStyle(fontSize: 12, color: Color(0xFFEF4444), fontWeight: FontWeight.bold)),
-                        onPressed: () => state.removeFromCart(item.id),
-                      ),
-                    ],
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      alignment: WrapAlignment.end,
+                      children: [
+                        TextButton.icon(
+                          icon: const Icon(Icons.bookmark_border_rounded, size: 15, color: Color(0xFF475569)),
+                          label: const Text('Save for Later', style: TextStyle(fontSize: 12, color: Color(0xFF475569))),
+                          onPressed: () {
+                            setState(() {
+                              _savedForLater.add(item);
+                            });
+                            state.removeFromCart(item.id);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Item moved to Saved for Later!'), backgroundColor: Color(0xFF059669)),
+                            );
+                          },
+                        ),
+                        TextButton.icon(
+                          icon: const Icon(Icons.delete_outline_rounded, size: 15, color: Color(0xFFEF4444)),
+                          label: const Text('Remove', style: TextStyle(fontSize: 12, color: Color(0xFFEF4444), fontWeight: FontWeight.bold)),
+                          onPressed: () => state.removeFromCart(item.id),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               );
@@ -636,7 +708,9 @@ class _BuyerCartCheckoutScreenState extends State<BuyerCartCheckoutScreen> {
             children: const [
               Icon(Icons.confirmation_number_outlined, color: Color(0xFFD97706), size: 20),
               SizedBox(width: 8),
-              Text('Discounts & Promo Coupons', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F172A))),
+              Expanded(
+                child: Text('Discounts & Promo Coupons', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F172A))),
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -710,23 +784,39 @@ class _BuyerCartCheckoutScreenState extends State<BuyerCartCheckoutScreen> {
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: const Color(0xFFF1F5F9)),
                 ),
-                child: Row(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: Image.network(s.imageUrl, width: 44, height: 44, fit: BoxFit.cover),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(s.title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-                          Text('PKR ${s.price}', style: const TextStyle(fontSize: 12, color: Color(0xFF059669), fontWeight: FontWeight.bold)),
-                        ],
-                      ),
-                    ),
-                    ElevatedButton(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final isNarrowSaved = constraints.maxWidth < 340;
+                    final infoRow = Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: Image.network(
+                            s.imageUrl,
+                            width: 44,
+                            height: 44,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Container(
+                              width: 44,
+                              height: 44,
+                              color: const Color(0xFFE2E8F0),
+                              child: const Icon(Icons.shopping_bag_outlined, size: 20, color: Color(0xFF64748B)),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(s.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                              Text('PKR ${s.price}', style: const TextStyle(fontSize: 12, color: Color(0xFF059669), fontWeight: FontWeight.bold)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+                    final moveBtn = ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF059669),
                         foregroundColor: Colors.white,
@@ -753,8 +843,27 @@ class _BuyerCartCheckoutScreenState extends State<BuyerCartCheckoutScreen> {
                         });
                       },
                       child: const Text('Move to Cart', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                    ),
-                  ],
+                    );
+
+                    if (isNarrowSaved) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          infoRow,
+                          const SizedBox(height: 10),
+                          Align(alignment: Alignment.centerRight, child: moveBtn),
+                        ],
+                      );
+                    }
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(child: infoRow),
+                        const SizedBox(width: 12),
+                        moveBtn,
+                      ],
+                    );
+                  },
                 ),
               );
             },
@@ -783,51 +892,72 @@ class _BuyerCartCheckoutScreenState extends State<BuyerCartCheckoutScreen> {
           const Divider(height: 24, color: Color(0xFFF1F5F9)),
 
           // Subtotal
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text('Items Subtotal', style: TextStyle(fontSize: 13, color: Color(0xFF64748B))),
-              Text('PKR ${subtotal.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A))),
-            ],
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              alignment: WrapAlignment.spaceBetween,
+              children: [
+                const Text('Items Subtotal', style: TextStyle(fontSize: 13, color: Color(0xFF64748B))),
+                Text('PKR ${subtotal.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A))),
+              ],
+            ),
           ),
           const SizedBox(height: 10),
 
           // Shipping Fee
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Shipping Fee ($uniqueStoresCount Stores)', style: const TextStyle(fontSize: 13, color: Color(0xFF64748B))),
-              Text(
-                shippingFee == 0 ? 'FREE' : 'PKR $shippingFee',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: shippingFee == 0 ? const Color(0xFF059669) : const Color(0xFF0F172A)),
-              ),
-            ],
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              alignment: WrapAlignment.spaceBetween,
+              children: [
+                Text('Shipping Fee ($uniqueStoresCount Stores)', style: const TextStyle(fontSize: 13, color: Color(0xFF64748B))),
+                Text(
+                  shippingFee == 0 ? 'FREE' : 'PKR $shippingFee',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: shippingFee == 0 ? const Color(0xFF059669) : const Color(0xFF0F172A)),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 10),
 
           // Voucher Discount
           if (_couponDiscount > 0) ...[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Voucher Discount', style: TextStyle(fontSize: 13, color: Color(0xFF059669), fontWeight: FontWeight.w600)),
-                Text('- PKR $_couponDiscount', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF059669), fontSize: 13)),
-              ],
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                alignment: WrapAlignment.spaceBetween,
+                children: [
+                  const Text('Voucher Discount', style: TextStyle(fontSize: 13, color: Color(0xFF059669), fontWeight: FontWeight.w600)),
+                  Text('- PKR $_couponDiscount', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF059669), fontSize: 13)),
+                ],
+              ),
             ),
             const SizedBox(height: 10),
           ],
           const Divider(height: 24, color: Color(0xFFF1F5F9)),
 
           // Total Payable
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text('Total Payable', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF0F172A))),
-              Text(
-                'PKR ${finalTotal.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
-                style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF059669), fontSize: 20),
-              ),
-            ],
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                const Text('Total Payable', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF0F172A))),
+                Text(
+                  'PKR ${finalTotal.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
+                  style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF059669), fontSize: 20),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 4),
           const Align(
@@ -894,10 +1024,13 @@ class _BuyerCartCheckoutScreenState extends State<BuyerCartCheckoutScreen> {
               },
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text('Proceed to Checkout', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                  const SizedBox(width: 8),
-                  const Icon(Icons.arrow_forward_rounded, size: 16),
+                mainAxisSize: MainAxisSize.min,
+                children: const [
+                  Flexible(
+                    child: Text('Proceed to Checkout', overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                  ),
+                  SizedBox(width: 8),
+                  Icon(Icons.arrow_forward_rounded, size: 16),
                 ],
               ),
             ),
@@ -929,14 +1062,17 @@ class _BuyerCartCheckoutScreenState extends State<BuyerCartCheckoutScreen> {
   // --- TRUST BADGES ROW ---
   Widget _buildTrustBadgesRow() {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+      child: Wrap(
+        spacing: 16,
+        runSpacing: 10,
+        alignment: WrapAlignment.spaceAround,
         children: [
           _buildBadgeItem(Icons.verified_user_outlined, '100% Genuine'),
           _buildBadgeItem(Icons.local_shipping_outlined, 'Fast Delivery'),
@@ -949,6 +1085,7 @@ class _BuyerCartCheckoutScreenState extends State<BuyerCartCheckoutScreen> {
 
   Widget _buildBadgeItem(IconData icon, String label) {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: 16, color: const Color(0xFF059669)),
         const SizedBox(width: 6),

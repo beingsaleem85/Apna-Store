@@ -55,7 +55,7 @@ class _SuperAdminShellState extends State<SuperAdminShell> {
             data: SuperAdminTheme.themeData,
             child: Scaffold(
               backgroundColor: SuperAdminTheme.bgDark,
-              appBar: !isWeb ? _buildTopAppBar(context, superAdminState) : null,
+              appBar: !isWeb ? _buildTopAppBar(context, superAdminState, isWeb: false) : null,
               drawer: !isWeb ? Drawer(child: _buildSidebarList(context, superAdminState)) : null,
               body: Row(
                 children: [
@@ -69,7 +69,7 @@ class _SuperAdminShellState extends State<SuperAdminShell> {
                   Expanded(
                     child: Column(
                       children: [
-                        if (isWeb) _buildTopAppBar(context, superAdminState),
+                        if (isWeb) _buildTopAppBar(context, superAdminState, isWeb: true),
                         Expanded(
                           child: _buildActiveModuleView(superAdminState.activeSection),
                         ),
@@ -85,17 +85,34 @@ class _SuperAdminShellState extends State<SuperAdminShell> {
     );
   }
 
-  PreferredSizeWidget _buildTopAppBar(BuildContext context, SuperAdminProvider adminState) {
+  PreferredSizeWidget _buildTopAppBar(BuildContext context, SuperAdminProvider adminState, {required bool isWeb}) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isCompact = screenWidth < 760;
+    final topInset = !isWeb ? MediaQuery.of(context).padding.top : 0.0;
     return PreferredSize(
-      preferredSize: const Size.fromHeight(64),
+      preferredSize: Size.fromHeight(64 + topInset),
       child: Container(
         decoration: const BoxDecoration(
           color: Colors.white,
           border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: EdgeInsets.only(
+          left: isCompact ? 8 : 16,
+          right: isCompact ? 8 : 16,
+          top: topInset,
+        ),
         child: Row(
           children: [
+            if (!isWeb) ...[
+              Builder(
+                builder: (scaffoldCtx) => IconButton(
+                  icon: const Icon(Icons.menu_rounded, color: Color(0xFF0F172A)),
+                  tooltip: 'Open Navigation Menu',
+                  onPressed: () => Scaffold.of(scaffoldCtx).openDrawer(),
+                ),
+              ),
+              const SizedBox(width: 4),
+            ],
             // Global Search Input (Matching Screenshots)
             Expanded(
               child: Align(
@@ -111,101 +128,126 @@ class _SuperAdminShellState extends State<SuperAdminShell> {
                   child: TextField(
                     controller: _searchController,
                     style: const TextStyle(fontSize: 13, color: Color(0xFF0F172A)),
-                    decoration: const InputDecoration(
-                      hintText: 'Search users, sellers, orders, products...',
-                      hintStyle: TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-                      prefixIcon: Icon(Icons.search, size: 18, color: Color(0xFF64748B)),
+                    decoration: InputDecoration(
+                      hintText: isCompact ? 'Search...' : 'Search users, sellers, orders, products...',
+                      hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+                      prefixIcon: const Icon(Icons.search, size: 18, color: Color(0xFF64748B)),
                       border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(vertical: 10),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
                     ),
                   ),
                 ),
               ),
             ),
 
-            const SizedBox(width: 16),
+            SizedBox(width: isCompact ? 6 : 16),
 
-            // Top Action Tools (Matching Screenshots)
+            // Top Action Tools
             IconButton(
               icon: const Badge(
                 label: Text('2'),
                 child: Icon(Icons.notifications_none_outlined, color: Color(0xFF475569)),
               ),
               tooltip: 'Admin Notifications',
+              constraints: isCompact ? const BoxConstraints(minWidth: 36, minHeight: 36) : null,
+              padding: isCompact ? EdgeInsets.zero : const EdgeInsets.all(8),
               onPressed: () => adminState.setActiveSection('notifications'),
             ),
-            IconButton(
-              icon: const Icon(Icons.settings_outlined, color: Color(0xFF475569)),
-              tooltip: 'Platform Settings',
-              onPressed: () => adminState.setActiveSection('config'),
-            ),
-            IconButton(
-              icon: const Icon(Icons.help_outline_rounded, color: Color(0xFF475569)),
-              tooltip: 'Support Desk',
-              onPressed: () => adminState.setActiveSection('support'),
-            ),
-
-            const SizedBox(width: 8),
-
-            // Language Selector (English / اردو)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+            if (!isCompact) ...[
+              IconButton(
+                icon: const Icon(Icons.settings_outlined, color: Color(0xFF475569)),
+                tooltip: 'Platform Settings',
+                onPressed: () => adminState.setActiveSection('config'),
               ),
-              child: const Row(
+              IconButton(
+                icon: const Icon(Icons.help_outline_rounded, color: Color(0xFF475569)),
+                tooltip: 'Support Desk',
+                onPressed: () => adminState.setActiveSection('support'),
+              ),
+              if (screenWidth >= 1050) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                  ),
+                  child: const Row(
+                    children: [
+                      Text('English / اردو', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF334155))),
+                      Icon(Icons.keyboard_arrow_down, size: 16, color: Color(0xFF64748B)),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(width: 12),
+              Row(
                 children: [
-                  Text('English / اردو', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF334155))),
-                  Icon(Icons.keyboard_arrow_down, size: 16, color: Color(0xFF64748B)),
+                  const CircleAvatar(
+                    radius: 14,
+                    backgroundColor: Color(0xFF0F172A),
+                    child: Icon(Icons.person, size: 16, color: Colors.white),
+                  ),
+                  if (screenWidth >= 1000) ...[
+                    const SizedBox(width: 8),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(adminState.adminName, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                        Text('Role: ${adminState.currentRole.name}', style: const TextStyle(fontSize: 10, color: Color(0xFF64748B))),
+                      ],
+                    ),
+                  ],
                 ],
               ),
-            ),
-
-            const SizedBox(width: 12),
-
-            // Profile Avatar & Role Selector
-            Row(
-              children: [
-                const CircleAvatar(
+              const SizedBox(width: 12),
+              ElevatedButton.icon(
+                onPressed: () => adminState.setActiveSection('products'),
+                icon: const Icon(Icons.add, size: 16),
+                label: const Text('Quick actions', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF0F172A),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                icon: const Icon(Icons.logout_rounded, color: Colors.redAccent, size: 20),
+                tooltip: 'Exit to Customer Website',
+                onPressed: () => Navigator.pushReplacementNamed(context, '/'),
+              ),
+            ] else ...[
+              PopupMenuButton<String>(
+                tooltip: 'Admin Options',
+                icon: const CircleAvatar(
                   radius: 14,
                   backgroundColor: Color(0xFF0F172A),
                   child: Icon(Icons.person, size: 16, color: Colors.white),
                 ),
-                const SizedBox(width: 8),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(adminState.adminName, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-                    Text('Role: ${adminState.currentRole.name}', style: const TextStyle(fontSize: 10, color: Color(0xFF64748B))),
-                  ],
-                ),
-              ],
-            ),
-
-            const SizedBox(width: 16),
-
-            // Quick Action Primary Button
-            ElevatedButton.icon(
-              onPressed: () => adminState.setActiveSection('products'),
-              icon: const Icon(Icons.add, size: 16),
-              label: const Text('Quick actions', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0F172A),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                onSelected: (val) {
+                  if (val == 'exit') {
+                    Navigator.pushReplacementNamed(context, '/');
+                  } else {
+                    adminState.setActiveSection(val);
+                  }
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    enabled: false,
+                    child: Text('${adminState.adminName} (${adminState.currentRole.name})', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                  ),
+                  const PopupMenuDivider(),
+                  const PopupMenuItem(value: 'products', child: Text('Quick actions')),
+                  const PopupMenuItem(value: 'config', child: Text('Platform Settings')),
+                  const PopupMenuItem(value: 'support', child: Text('Support Desk')),
+                  const PopupMenuItem(value: 'exit', child: Text('Exit to Customer Website', style: TextStyle(color: Colors.redAccent))),
+                ],
               ),
-            ),
-
-            const SizedBox(width: 8),
-            IconButton(
-              icon: const Icon(Icons.logout_rounded, color: Colors.redAccent, size: 20),
-              tooltip: 'Exit to Customer Website',
-              onPressed: () => Navigator.pushReplacementNamed(context, '/'),
-            ),
+            ],
           ],
         ),
       ),

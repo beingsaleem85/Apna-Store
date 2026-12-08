@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../../core/constants/app_breakpoints.dart';
 import '../../../../core/services/app_auth_provider.dart';
 import '../../../../core/services/app_state_provider.dart';
 
@@ -135,21 +136,26 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
     const primaryTeal = Color(0xFF004D40);
 
     return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       backgroundColor: Colors.white,
       child: Container(
-        width: 440,
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+        width: AppBreakpoints.getResponsiveDialogWidth(context, defaultDesktopWidth: 440),
+        padding: EdgeInsets.all(AppBreakpoints.isMobile(context) ? 18 : 24),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  _viewMode == 'login' ? 'Customer Sign In' : 'Create Account',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: primaryTeal),
+                Expanded(
+                  child: Text(
+                    _viewMode == 'login' ? 'Customer Sign In' : 'Create Account',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: primaryTeal),
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close, color: Colors.grey),
@@ -198,14 +204,18 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.phone_android, size: 16, color: _loginMethod == 'mobile' ? Colors.white : Colors.black87),
-                              const SizedBox(width: 6),
-                              Text(
-                                'Mobile OTP',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13,
-                                  color: _loginMethod == 'mobile' ? Colors.white : Colors.black87,
+                              Icon(Icons.phone_android, size: 15, color: _loginMethod == 'mobile' ? Colors.white : Colors.black87),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  'Mobile OTP',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                    color: _loginMethod == 'mobile' ? Colors.white : Colors.black87,
+                                  ),
                                 ),
                               ),
                             ],
@@ -228,14 +238,18 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.email_outlined, size: 16, color: _loginMethod == 'email' ? Colors.white : Colors.black87),
-                              const SizedBox(width: 6),
-                              Text(
-                                'Email / Pass',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13,
-                                  color: _loginMethod == 'email' ? Colors.white : Colors.black87,
+                              Icon(Icons.email_outlined, size: 15, color: _loginMethod == 'email' ? Colors.white : Colors.black87),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  'Email / Pass',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                    color: _loginMethod == 'email' ? Colors.white : Colors.black87,
+                                  ),
                                 ),
                               ),
                             ],
@@ -329,8 +343,9 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
               ],
 
               const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   const Text("Don't have an account? ", style: TextStyle(fontSize: 13, color: Colors.black54)),
                   TextButton(
@@ -398,8 +413,9 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
                 child: const Text('Register Account', style: TextStyle(fontWeight: FontWeight.bold)),
               ),
               const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   const Text("Already have an account? ", style: TextStyle(fontSize: 13, color: Colors.black54)),
                   TextButton(
@@ -413,6 +429,7 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
               ),
             ],
           ],
+          ),
         ),
       ),
     );

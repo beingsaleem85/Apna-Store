@@ -56,8 +56,11 @@ class BuyerOrdersChatSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     title,
@@ -172,36 +175,49 @@ class BuyerOrdersChatSection extends StatelessWidget {
             child: Center(
               child: Container(
                 constraints: const BoxConstraints(maxWidth: 1280),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                child: Row(
-                  children: [
-                    InkWell(
-                      onTap: onGoHome,
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(color: const Color(0xFF004D40), borderRadius: BorderRadius.circular(6)),
-                            child: const Center(child: Icon(Icons.storefront, color: Colors.white, size: 18)),
-                          ),
-                          const SizedBox(width: 8),
-                          const Text('ELEGANT MARKETPLACE', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF004D40))),
-                        ],
+                padding: EdgeInsets.symmetric(horizontal: screenWidth < 600 ? 12 : 24, vertical: 12),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    spacing: 12,
+                    runSpacing: 10,
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      InkWell(
+                        onTap: onGoHome,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(color: const Color(0xFF004D40), borderRadius: BorderRadius.circular(6)),
+                              child: const Center(child: Icon(Icons.storefront, color: Colors.white, size: 18)),
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                'ELEGANT MARKETPLACE',
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: screenWidth < 450 ? 14 : 18, fontWeight: FontWeight.bold, color: const Color(0xFF004D40)),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const Spacer(),
-                    ElevatedButton.icon(
-                      onPressed: () => Navigator.pushNamed(context, '/buyer/chat-qa'),
-                      icon: const Icon(Icons.chat_bubble_outline, size: 16, color: Colors.white),
-                      label: const Text('Seller Live Chat', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF004D40),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      ElevatedButton.icon(
+                        onPressed: () => Navigator.pushNamed(context, '/buyer/chat-qa'),
+                        icon: const Icon(Icons.chat_bubble_outline, size: 16, color: Colors.white),
+                        label: const Text('Seller Live Chat', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF004D40),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -211,14 +227,14 @@ class BuyerOrdersChatSection extends StatelessWidget {
           Center(
             child: Container(
               constraints: const BoxConstraints(maxWidth: 1280),
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.all(screenWidth < 600 ? 12 : 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Active Orders & Delivery Tracking', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                  Text('Active Orders & Delivery Tracking', style: TextStyle(fontSize: screenWidth < 600 ? 18 : 22, fontWeight: FontWeight.bold, color: const Color(0xFF0F172A))),
                   const SizedBox(height: 16),
                   Container(
-                    padding: const EdgeInsets.all(24),
+                    padding: EdgeInsets.all(screenWidth < 600 ? 14 : 24),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
@@ -230,16 +246,22 @@ class BuyerOrdersChatSection extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text('Order #ORD-2026-8891', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(color: const Color(0xFFE0F2FE), borderRadius: BorderRadius.circular(6)),
-                              child: const Text('In Transit', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0369A1))),
-                            ),
-                          ],
+                        SizedBox(
+                          width: double.infinity,
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              const Text('Order #ORD-2026-8891', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(color: const Color(0xFFE0F2FE), borderRadius: BorderRadius.circular(6)),
+                                child: const Text('In Transit', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0369A1))),
+                              ),
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 20),
                         _buildTrackingTimeline(),

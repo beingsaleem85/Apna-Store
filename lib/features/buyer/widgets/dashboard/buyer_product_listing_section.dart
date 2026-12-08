@@ -241,12 +241,13 @@ class _BuyerProductListingSectionState extends State<BuyerProductListingSection>
             child: Center(
               child: Container(
                 constraints: const BoxConstraints(maxWidth: 1280),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                child: Row(
-                  children: [
-                    InkWell(
+                padding: EdgeInsets.symmetric(horizontal: widget.screenWidth < 600 ? 12 : 24, vertical: 12),
+                child: Builder(
+                  builder: (context) {
+                    final brandRow = InkWell(
                       onTap: widget.onClearSearch,
                       child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
                             width: 38,
@@ -269,50 +270,65 @@ class _BuyerProductListingSectionState extends State<BuyerProductListingSection>
                           ),
                         ],
                       ),
-                    ),
-                    Expanded(
-                      child: Center(
-                        child: Container(
-                          width: AppBreakpoints.getResponsiveDialogWidth(context, defaultDesktopWidth: 580),
-                          height: 42,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFFCBD5E1)),
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: TextField(
-                                  controller: widget.searchController,
-                                  style: const TextStyle(fontSize: 12, color: Color(0xFF0F172A)),
-                                  decoration: const InputDecoration(
-                                    hintText: 'Search products...',
-                                    hintStyle: TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
-                                    border: InputBorder.none,
-                                    contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                                  ),
-                                  onSubmitted: widget.onSearchSubmitted,
-                                ),
-                              ),
-                              InkWell(
-                                onTap: () => widget.onSearchSubmitted(widget.searchController.text),
-                                child: Container(
-                                  width: 44,
-                                  height: 42,
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFF059669),
-                                    borderRadius: BorderRadius.horizontal(right: Radius.circular(7)),
-                                  ),
-                                  child: const Icon(Icons.search, color: Colors.white, size: 20),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                    );
+                    final searchContainer = Container(
+                      constraints: const BoxConstraints(maxWidth: 580),
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0xFFCBD5E1)),
                       ),
-                    ),
-                  ],
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: widget.searchController,
+                              style: const TextStyle(fontSize: 12, color: Color(0xFF0F172A)),
+                              decoration: const InputDecoration(
+                                hintText: 'Search products...',
+                                hintStyle: TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
+                                border: InputBorder.none,
+                                contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                              ),
+                              onSubmitted: widget.onSearchSubmitted,
+                            ),
+                          ),
+                          InkWell(
+                            onTap: () => widget.onSearchSubmitted(widget.searchController.text),
+                            child: Container(
+                              width: 44,
+                              height: 42,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFF059669),
+                                borderRadius: BorderRadius.horizontal(right: Radius.circular(7)),
+                              ),
+                              child: const Icon(Icons.search, color: Colors.white, size: 20),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+
+                    if (widget.screenWidth < 600) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          brandRow,
+                          const SizedBox(height: 10),
+                          searchContainer,
+                        ],
+                      );
+                    }
+
+                    return Row(
+                      children: [
+                        brandRow,
+                        const SizedBox(width: 16),
+                        Expanded(child: Center(child: searchContainer)),
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
@@ -322,7 +338,7 @@ class _BuyerProductListingSectionState extends State<BuyerProductListingSection>
           Center(
             child: Container(
               constraints: const BoxConstraints(maxWidth: 1280),
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.all(widget.screenWidth < 600 ? 12 : 24),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -362,20 +378,65 @@ class _BuyerProductListingSectionState extends State<BuyerProductListingSection>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              widget.searchQuery.isNotEmpty ? 'Search Results for "${widget.searchQuery}"' : catName,
-                              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                        if (widget.screenWidth <= 850) ...[
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: ['Mobiles', 'Electronics', 'Fashion', 'Home', 'Beauty', 'Grocery', 'Sports', 'Automotive'].map((c) {
+                                final isSelected = c.toLowerCase() == catName.toLowerCase();
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: ChoiceChip(
+                                    label: Text(c, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isSelected ? Colors.white : const Color(0xFF334155))),
+                                    selected: isSelected,
+                                    selectedColor: const Color(0xFF059669),
+                                    onSelected: (_) => widget.onSelectCategory(c),
+                                  ),
+                                );
+                              }).toList(),
                             ),
-                            Builder(
-                              builder: (context) {
-                                final products = _getCategoryProducts(widget.state, catName, widget.searchQuery);
-                                return Text('${products.length} Items Found', style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)));
-                              },
+                          ),
+                          const SizedBox(height: 8),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: _activeBrands.keys.map((brand) {
+                                final checked = _activeBrands[brand] ?? false;
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: FilterChip(
+                                    label: Text(brand, style: const TextStyle(fontSize: 11)),
+                                    selected: checked,
+                                    selectedColor: const Color(0xFFECFDF5),
+                                    checkmarkColor: const Color(0xFF059669),
+                                    onSelected: (v) => setState(() => _activeBrands[brand] = v),
+                                  ),
+                                );
+                              }).toList(),
                             ),
-                          ],
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        SizedBox(
+                          width: double.infinity,
+                          child: Wrap(
+                            spacing: 12,
+                            runSpacing: 6,
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                widget.searchQuery.isNotEmpty ? 'Search Results for "${widget.searchQuery}"' : catName,
+                                style: TextStyle(fontSize: widget.screenWidth < 600 ? 18 : 20, fontWeight: FontWeight.bold, color: const Color(0xFF0F172A)),
+                              ),
+                              Builder(
+                                builder: (context) {
+                                  final products = _getCategoryProducts(widget.state, catName, widget.searchQuery);
+                                  return Text('${products.length} Items Found', style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)));
+                                },
+                              ),
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 16),
                         Builder(

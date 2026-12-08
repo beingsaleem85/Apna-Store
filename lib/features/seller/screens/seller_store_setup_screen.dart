@@ -502,18 +502,23 @@ class _SellerStoreSetupScreenState extends State<SellerStoreSetupScreen> {
                           children: [
                             const Text('Featured Store Products', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                             const SizedBox(height: 16),
-                            GridView.count(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              crossAxisCount: 3,
-                              childAspectRatio: 0.8,
-                              crossAxisSpacing: 12,
-                              mainAxisSpacing: 12,
-                              children: [
-                                _buildPreviewProductCard('Premium Leather Handbag', 'PKR 4,999', 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa'),
-                                _buildPreviewProductCard('Casual Cotton Polo Shirt', 'PKR 1,850', 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518'),
-                                _buildPreviewProductCard('Wireless Bluetooth Earbuds', 'PKR 3,200', 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df'),
-                              ],
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final w = constraints.maxWidth;
+                                return GridView.count(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  crossAxisCount: w >= 600 ? 3 : (w >= 380 ? 2 : 1),
+                                  childAspectRatio: w >= 600 ? 0.8 : (w >= 380 ? 0.85 : 1.35),
+                                  crossAxisSpacing: 12,
+                                  mainAxisSpacing: 12,
+                                  children: [
+                                    _buildPreviewProductCard('Premium Leather Handbag', 'PKR 4,999', 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa'),
+                                    _buildPreviewProductCard('Casual Cotton Polo Shirt', 'PKR 1,850', 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518'),
+                                    _buildPreviewProductCard('Wireless Bluetooth Earbuds', 'PKR 3,200', 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df'),
+                                  ],
+                                );
+                              },
                             ),
                           ],
                         ),

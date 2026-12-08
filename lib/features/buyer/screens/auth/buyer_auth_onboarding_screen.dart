@@ -52,25 +52,29 @@ class _BuyerAuthOnboardingScreenState extends State<BuyerAuthOnboardingScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Account Type Switcher
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    ChoiceChip(
-                      label: const Text('Personal Buyer', style: TextStyle(fontWeight: FontWeight.bold)),
-                      selected: _accountType == 'Personal',
-                      selectedColor: const Color(0xFF004D40),
-                      labelStyle: TextStyle(color: _accountType == 'Personal' ? Colors.white : Colors.black87),
-                      onSelected: (val) => setState(() => _accountType = 'Personal'),
-                    ),
-                    const SizedBox(width: 12),
-                    ChoiceChip(
-                      label: const Text('Corporate / B2B Buyer', style: TextStyle(fontWeight: FontWeight.bold)),
-                      selected: _accountType == 'Business',
-                      selectedColor: const Color(0xFF004D40),
-                      labelStyle: TextStyle(color: _accountType == 'Business' ? Colors.white : Colors.black87),
-                      onSelected: (val) => setState(() => _accountType = 'Business'),
-                    ),
-                  ],
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      ChoiceChip(
+                        label: const Text('Personal Buyer', style: TextStyle(fontWeight: FontWeight.bold)),
+                        selected: _accountType == 'Personal',
+                        selectedColor: const Color(0xFF004D40),
+                        labelStyle: TextStyle(color: _accountType == 'Personal' ? Colors.white : Colors.black87),
+                        onSelected: (val) => setState(() => _accountType = 'Personal'),
+                      ),
+                      ChoiceChip(
+                        label: const Text('Corporate / B2B Buyer', style: TextStyle(fontWeight: FontWeight.bold)),
+                        selected: _accountType == 'Business',
+                        selectedColor: const Color(0xFF004D40),
+                        labelStyle: TextStyle(color: _accountType == 'Business' ? Colors.white : Colors.black87),
+                        onSelected: (val) => setState(() => _accountType = 'Business'),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 24),
 
@@ -87,7 +91,9 @@ class _BuyerAuthOnboardingScreenState extends State<BuyerAuthOnboardingScreen> {
                           children: [
                             Icon(Icons.phone_android, color: Color(0xFF004D40)),
                             SizedBox(width: 8),
-                            Text('Fast Mobile OTP Login (Pakistan)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                            Expanded(
+                              child: Text('Fast Mobile OTP Login (Pakistan)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 12),
@@ -196,17 +202,16 @@ class _BuyerAuthOnboardingScreenState extends State<BuyerAuthOnboardingScreen> {
                         const Text('Preferred Interface Language:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey)),
                         const SizedBox(height: 6),
 
-                        Row(
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
                           children: ['English', 'Urdu', 'Roman Urdu'].map((lang) {
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 8.0),
-                              child: ChoiceChip(
-                                label: Text(lang),
-                                selected: _selectedLanguage == lang,
-                                selectedColor: const Color(0xFF004D40),
-                                labelStyle: TextStyle(color: _selectedLanguage == lang ? Colors.white : Colors.black87),
-                                onSelected: (val) => setState(() => _selectedLanguage = lang),
-                              ),
+                            return ChoiceChip(
+                              label: Text(lang),
+                              selected: _selectedLanguage == lang,
+                              selectedColor: const Color(0xFF004D40),
+                              labelStyle: TextStyle(color: _selectedLanguage == lang ? Colors.white : Colors.black87),
+                              onSelected: (val) => setState(() => _selectedLanguage = lang),
                             );
                           }).toList(),
                         ),
