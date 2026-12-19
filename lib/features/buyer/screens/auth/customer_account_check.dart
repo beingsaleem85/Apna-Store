@@ -2,8 +2,9 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../core/services/supabase_seller_service.dart';
 
-/// Customer sign-in is for shopping accounts only. Seller accounts (approved,
-/// or with a store application) are turned away with a polite message.
+/// Customer sign-in is for shopping accounts only. Seller accounts are turned
+/// away with a polite message: applicants see where their review stands,
+/// approved sellers are pointed to Seller Login.
 class CustomerAccountCheck {
   CustomerAccountCheck._();
 
@@ -13,15 +14,23 @@ class CustomerAccountCheck {
 
   static bool isSellerRole(String? role) => (role ?? '').trim().toLowerCase() == 'seller';
 
-  /// True when the signed-in account belongs to a seller. Call right after a
-  /// successful login. A failed store lookup counts as "not a seller".
-  static Future<bool> isSellerAccount(SupabaseSellerService sellers, String? role) async {
-    if (isSellerRole(role)) return true;
+  /// Review state of the signed-in account's store; a failed lookup counts as
+  /// "no store" so customers are never locked out by a network error.
+  static Future<SellerReviewStatus> reviewStatus(SupabaseSellerService sellers) async {
     try {
-      return await sellers.ownsSellerStore();
+      return await sellers.myStoreReviewStatus();
     } catch (e) {
       debugPrint('Seller store lookup failed: $e');
-      return false;
+      return SellerReviewStatus.none;
     }
+  }
+
+  /// The message to decline this account with, or null for a customer.
+  /// Call right after a successful login.
+  static Future<String?> declineMessage(SupabaseSellerService sellers, String? role) async {
+    final status = await reviewStatus(sellers);
+    if (status.isAwaitingApproval) return status.signInMessage;
+    if (isSellerRole(role) || status == SellerReviewStatus.approved) return sellerAccountMessage;
+    return null;
   }
 }

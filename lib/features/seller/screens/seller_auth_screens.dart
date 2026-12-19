@@ -24,6 +24,7 @@ class _SellerLoginScreenState extends State<SellerLoginScreen> {
   bool _obscurePassword = true;
   bool _isLoading = false;
   String? _errorMessage;
+  bool _messageIsNotice = false; // review status, not an error
   final _formKey = GlobalKey<FormState>();
   final _captcha = CaptchaController();
 
@@ -76,13 +77,19 @@ class _SellerLoginScreenState extends State<SellerLoginScreen> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.redAccent.withOpacity(0.15),
+                          color: _messageIsNotice ? const Color(0xFFFFF7ED) : Colors.redAccent.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.redAccent.withOpacity(0.5)),
+                          border: Border.all(
+                            color: _messageIsNotice ? const Color(0xFFFDBA74) : Colors.redAccent.withOpacity(0.5),
+                          ),
                         ),
                         child: Text(
                           _errorMessage!,
-                          style: const TextStyle(color: Colors.redAccent, fontSize: 12, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            color: _messageIsNotice ? const Color(0xFF9A3412) : Colors.redAccent,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -189,13 +196,17 @@ class _SellerLoginScreenState extends State<SellerLoginScreen> {
   void _performSellerLogin() async {
     if (!_formKey.currentState!.validate()) return;
     if (!_captcha.isReady) {
-      setState(() => _errorMessage = CaptchaController.missingTokenMessage);
+      setState(() {
+        _errorMessage = CaptchaController.missingTokenMessage;
+        _messageIsNotice = false;
+      });
       return;
     }
 
     setState(() {
       _isLoading = true;
       _errorMessage = null;
+      _messageIsNotice = false;
     });
 
     try {
@@ -210,10 +221,10 @@ class _SellerLoginScreenState extends State<SellerLoginScreen> {
 
       // Seller who signed up while email confirmation was required: create the
       // store now that there is a session.
-      var ownsStore = false;
+      var review = SellerReviewStatus.none;
       try {
         await supabaseSeller.completePendingSellerRegistration();
-        ownsStore = await supabaseSeller.ownsSellerStore();
+        review = await supabaseSeller.myStoreReviewStatus();
       } catch (e) {
         debugPrint('Pending seller registration could not be completed: $e');
       }
@@ -235,9 +246,8 @@ class _SellerLoginScreenState extends State<SellerLoginScreen> {
           if (mounted) {
             setState(() {
               _isLoading = false;
-              _errorMessage = ownsStore
-                  ? 'Your store application has been received and is pending approval. You can sign in once it is approved.'
-                  : 'This account is not registered as a seller.';
+              _errorMessage = review.signInMessage ?? 'This account is not registered as a seller.';
+              _messageIsNotice = review.signInMessage != null;
             });
           }
         }

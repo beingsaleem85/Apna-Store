@@ -528,8 +528,10 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
                       );
                       _captcha.reset(); // tokens are single-use
                       // Seller who signed up while email confirmation was on.
+                      var review = SellerReviewStatus.none;
                       try {
                         await supabaseSeller.completePendingSellerRegistration();
+                        review = await supabaseSeller.myStoreReviewStatus();
                       } catch (e) {
                         debugPrint('Pending seller registration could not be completed: $e');
                       }
@@ -548,8 +550,13 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
                         } else {
                           await authProvider.signOut();
                           if (mounted) {
+                            final pending = review.signInMessage;
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('This account is not registered as a seller.'), backgroundColor: Colors.redAccent),
+                              SnackBar(
+                                content: Text(pending ?? 'This account is not registered as a seller.'),
+                                backgroundColor: pending != null ? const Color(0xFFB45309) : Colors.redAccent,
+                                duration: Duration(seconds: pending != null ? 7 : 4),
+                              ),
                             );
                           }
                         }

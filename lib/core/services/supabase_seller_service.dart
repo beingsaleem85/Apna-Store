@@ -5,6 +5,9 @@ import '../config/app_config.dart';
 import '../errors/failures.dart';
 import '../models/dtos/product_dto.dart';
 import '../models/dtos/seller_store_dto.dart';
+import 'seller_review_status.dart';
+
+export 'seller_review_status.dart';
 
 class SupabaseSellerService extends ChangeNotifier {
   final SupabaseClient? _injected;
@@ -210,6 +213,19 @@ class SupabaseSellerService extends ChangeNotifier {
         .eq('owner_id', user.id)
         .maybeSingle();
     return row != null;
+  }
+
+  /// Review state of the signed-in user's store application.
+  Future<SellerReviewStatus> myStoreReviewStatus() async {
+    final client = _safeSupabase;
+    final user = client?.auth.currentUser;
+    if (client == null || user == null) return SellerReviewStatus.none;
+    final row = await client
+        .from('seller_stores')
+        .select('is_approved, kyc_status')
+        .eq('owner_id', user.id)
+        .maybeSingle();
+    return SellerReviewStatus.fromRow(row);
   }
 
   // ----------------------------------------------------

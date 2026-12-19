@@ -105,11 +105,17 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
         if (mounted) AdminEntry.open(context, email: email, role: role!);
         return;
       }
-      if (await CustomerAccountCheck.isSellerAccount(sellers, role)) {
-        // Seller accounts can't shop: sign out and decline politely.
+      final decline = await CustomerAccountCheck.declineMessage(sellers, role);
+      if (decline != null) {
+        // Seller accounts can't shop: sign out and explain politely.
         await auth.signOut();
         _loginCaptcha.reset();
-        if (mounted) setState(() => _errorMessage = CustomerAccountCheck.sellerAccountMessage);
+        if (mounted) {
+          setState(() {
+            _passwordCtrl.clear();
+            _infoMessage = decline; // polite notice, not an error
+          });
+        }
         return;
       }
       widget.onAuthSuccess();

@@ -134,14 +134,16 @@ class _CustomerAuthDialogState extends State<CustomerAuthDialog> with SingleTick
           if (mounted) AdminEntry.open(context, email: email, role: role!);
           return;
         }
-        if (await CustomerAccountCheck.isSellerAccount(sellers, role)) {
-          // Seller accounts can't shop: sign out and decline politely.
+        final decline = await CustomerAccountCheck.declineMessage(sellers, role);
+        if (decline != null) {
+          // Seller accounts can't shop: sign out and explain politely.
           await authProvider.signOut();
           _captcha.reset();
           if (mounted) {
             setState(() {
               _isLoading = false;
-              _errorMessage = CustomerAccountCheck.sellerAccountMessage;
+              _passwordController.clear();
+              _infoMessage = decline; // polite notice, not an error
             });
           }
           return;
