@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:apna_store/core/utils/password_policy.dart';
+import 'package:apna_store/core/errors/failures.dart';
 import 'package:provider/provider.dart';
 import 'package:apna_store/core/constants/app_breakpoints.dart';
 import 'package:apna_store/core/services/app_auth_provider.dart';
@@ -44,6 +45,7 @@ class _CustomerAuthDialogState extends State<CustomerAuthDialog> with SingleTick
   // Status & Feedback
   bool _isSuccess = false;
   String? _errorMessage;
+  String? _infoMessage;
 
   @override
   void initState() {
@@ -82,6 +84,7 @@ class _CustomerAuthDialogState extends State<CustomerAuthDialog> with SingleTick
     setState(() {
       _isLoading = true;
       _errorMessage = null;
+      _infoMessage = null;
     });
 
     try {
@@ -94,11 +97,23 @@ class _CustomerAuthDialogState extends State<CustomerAuthDialog> with SingleTick
           });
           return;
         }
-        await authProvider.signUp(
+        final result = await authProvider.signUp(
           email: email,
           password: password,
           fullName: name,
         );
+        if (result.needsEmailConfirmation) {
+          // Not signed in yet: ask the user to confirm their email, then sign in.
+          if (mounted) {
+            setState(() {
+              _isLoading = false;
+              _isSignUpMode = false;
+              _passwordController.clear();
+              _infoMessage = SignUpResult.confirmEmailMessage;
+            });
+          }
+          return;
+        }
       } else {
         await authProvider.login(email, password);
       }
@@ -119,7 +134,7 @@ class _CustomerAuthDialogState extends State<CustomerAuthDialog> with SingleTick
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _errorMessage = e.toString().replaceFirst('Exception: ', '').replaceFirst('AuthenticationFailure: ', '');
+          _errorMessage = (e is Failure ? e.message : e.toString().replaceFirst('Exception: ', ''));
         });
       }
     }
@@ -214,6 +229,20 @@ class _CustomerAuthDialogState extends State<CustomerAuthDialog> with SingleTick
                   ),
                 ),
                 const SizedBox(height: 16),
+              ],
+
+              // Info Banner (e.g. confirm your email)
+              if (_infoMessage != null && _errorMessage == null) ...[
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF0FDF4),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFF86EFAC)),
+                  ),
+                  child: Text(_infoMessage!, style: const TextStyle(fontSize: 12, color: Color(0xFF166534), fontWeight: FontWeight.bold)),
+                ),
+                const SizedBox(height: 14),
               ],
 
               // Error Banner

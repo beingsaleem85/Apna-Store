@@ -31,7 +31,10 @@ class SupabaseSellerService extends ChangeNotifier {
   // ----------------------------------------------------
   // 1. SELLER REGISTRATION WITH SUPABASE
   // ----------------------------------------------------
-  Future<SellerStoreDto> registerSeller({
+  /// Registers a seller. Returns the created store, or null when Supabase Auth
+  /// requires email confirmation first (the store is then created by
+  /// [completePendingSellerRegistration] at the first sign-in).
+  Future<SellerStoreDto?> registerSeller({
     required String email,
     required String password,
     required String fullName,
@@ -50,13 +53,28 @@ class SupabaseSellerService extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // Step A: Supabase Auth SignUp
+      final pendingStore = <String, dynamic>{
+        'full_name': fullName,
+        'mobile_number': mobileNumber,
+        'business_name': businessName,
+        'store_name': storeName,
+        'store_slug': storeSlug,
+        'country': country,
+        'city': city,
+        'business_address': businessAddress,
+        'category': category,
+        'shop_description': shopDescription,
+      };
+
+      // Step A: Supabase Auth SignUp. The store details travel with the
+      // account so the store can be created after email confirmation.
       final AuthResponse authRes = await _supabase.auth.signUp(
         email: email,
         password: password,
         data: {
           'full_name': fullName,
           'store_name': storeName,
+          pendingSellerStoreKey: pendingStore,
         },
       );
 
@@ -65,34 +83,18 @@ class SupabaseSellerService extends ChangeNotifier {
         throw const ValidationFailure(message: 'Signup failed. User object returned null.');
       }
 
-      // Step B: Insert into 'profiles' table
-      await _supabase.from('profiles').upsert({
-        'id': user.id,
-        'full_name': fullName,
-        'email': email,
-        'mobile_number': mobileNumber,
-        'updated_at': DateTime.now().toIso8601String(),
-      });
+      // "Confirm email" is on: there is no session yet, so the profile and
+      // store cannot be written now. completePendingSellerRegistration()
+      // creates them at the first sign-in after confirmation.
+      if (authRes.session == null) {
+        _isLoading = false;
+        notifyListeners();
+        return null;
+      }
 
-      // Step C: Insert into 'seller_stores' table using SellerStoreDto (EXCLUDES password)
-      final storeDto = SellerStoreDto(
-        id: user.id,
-        userId: user.id,
-        shopName: storeName,
-        shopSlug: storeSlug,
-        businessName: businessName,
-        businessAddress: businessAddress,
-        city: city,
-        country: country,
-        category: category,
-        shopDescription: shopDescription,
-        isApproved: false,
-        kycStatus: 'Pending',
-        createdAt: DateTime.now(),
-      );
-
-      final storeData = await _supabase.from('seller_stores').insert(storeDto.toDatabaseMap()).select().single();
-
+      // Steps B + C: profile and store rows (no password stored)
+      final storeData = await _createProfileAndStore(user, email, pendingStore);
+      await _clearPendingSellerStore();
       _isLoading = false;
       notifyListeners();
       return SellerStoreDto.fromDatabaseMap(storeData);
@@ -123,6 +125,89 @@ class SupabaseSellerService extends ChangeNotifier {
       notifyListeners();
       throw failure;
     }
+  }
+
+  /// Key of the user-metadata entry that holds store details until the
+  /// seller's email is confirmed.
+  static const String pendingSellerStoreKey = 'pending_seller_store';
+
+  Future<Map<String, dynamic>> _createProfileAndStore(
+    User user,
+    String email,
+    Map<String, dynamic> d,
+  ) async {
+    String field(String key) => (d[key] ?? '').toString();
+
+    await _supabase.from('profiles').upsert({
+      'id': user.id,
+      'full_name': field('full_name'),
+      'email': email,
+      'mobile_number': field('mobile_number'),
+      'updated_at': DateTime.now().toIso8601String(),
+    });
+
+    final storeDto = SellerStoreDto(
+      id: user.id,
+      userId: user.id,
+      shopName: field('store_name'),
+      shopSlug: field('store_slug'),
+      businessName: field('business_name'),
+      businessAddress: field('business_address'),
+      city: field('city'),
+      country: field('country'),
+      category: field('category'),
+      shopDescription: field('shop_description'),
+      isApproved: false,
+      kycStatus: 'Pending',
+      createdAt: DateTime.now(),
+    );
+
+    return _supabase.from('seller_stores').insert(storeDto.toDatabaseMap()).select().single();
+  }
+
+  Future<void> _clearPendingSellerStore() async {
+    try {
+      await _supabase.auth.updateUser(UserAttributes(data: {pendingSellerStoreKey: null}));
+    } catch (e) {
+      debugPrint('Could not clear pending seller store metadata: $e');
+    }
+  }
+
+  /// Creates the store for a seller who signed up while email confirmation
+  /// was required. Call after a successful sign-in. Returns true when a store
+  /// was created; false when nothing was pending or a store already exists.
+  Future<bool> completePendingSellerRegistration() async {
+    final client = _safeSupabase;
+    final user = client?.auth.currentUser;
+    final pending = user?.userMetadata?[pendingSellerStoreKey];
+    if (client == null || user == null || pending is! Map) return false;
+
+    final existing = await client
+        .from('seller_stores')
+        .select('id')
+        .eq('owner_id', user.id)
+        .maybeSingle();
+
+    var created = false;
+    if (existing == null) {
+      await _createProfileAndStore(user, user.email ?? '', Map<String, dynamic>.from(pending));
+      created = true;
+    }
+    await _clearPendingSellerStore();
+    return created;
+  }
+
+  /// True when the signed-in user owns a store (approved or still pending).
+  Future<bool> ownsSellerStore() async {
+    final client = _safeSupabase;
+    final user = client?.auth.currentUser;
+    if (client == null || user == null) return false;
+    final row = await client
+        .from('seller_stores')
+        .select('id')
+        .eq('owner_id', user.id)
+        .maybeSingle();
+    return row != null;
   }
 
   // ----------------------------------------------------

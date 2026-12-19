@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:apna_store/core/utils/password_policy.dart';
+import 'package:apna_store/core/errors/failures.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_breakpoints.dart';
 import '../../../../core/services/app_auth_provider.dart';
@@ -27,6 +28,7 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
 
   bool _isOtpSent = false;
   String? _errorMessage;
+  String? _infoMessage;
 
   @override
   void dispose() {
@@ -78,7 +80,10 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
       return;
     }
 
-    setState(() => _errorMessage = null);
+    setState(() {
+      _errorMessage = null;
+      _infoMessage = null;
+    });
     try {
       final auth = Provider.of<AppAuthProvider>(context, listen: false);
       await auth.login(email, password);
@@ -86,7 +91,7 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) {
-        setState(() => _errorMessage = e.toString().replaceFirst('Exception: ', '').replaceFirst('AuthenticationFailure: ', ''));
+        setState(() => _errorMessage = (e is Failure ? e.message : e.toString().replaceFirst('Exception: ', '')));
       }
     }
   }
@@ -115,19 +120,33 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
       return;
     }
 
-    setState(() => _errorMessage = null);
+    setState(() {
+      _errorMessage = null;
+      _infoMessage = null;
+    });
     try {
       final auth = Provider.of<AppAuthProvider>(context, listen: false);
-      await auth.signUp(
+      final result = await auth.signUp(
         email: email,
         password: password,
         fullName: name,
       );
+      if (result.needsEmailConfirmation) {
+        // Not signed in yet: ask the user to confirm their email, then sign in.
+        if (mounted) {
+          setState(() {
+            _passwordCtrl.clear();
+            _confirmPasswordCtrl.clear();
+            _infoMessage = SignUpResult.confirmEmailMessage;
+          });
+        }
+        return;
+      }
       widget.onAuthSuccess();
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) {
-        setState(() => _errorMessage = e.toString().replaceFirst('Exception: ', '').replaceFirst('AuthenticationFailure: ', ''));
+        setState(() => _errorMessage = (e is Failure ? e.message : e.toString().replaceFirst('Exception: ', '')));
       }
     }
   }
@@ -167,6 +186,21 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
             ),
             const Divider(),
             const SizedBox(height: 12),
+            if (_infoMessage != null && _errorMessage == null) ...[
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.green.shade50,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: Colors.green.shade200),
+                ),
+                child: Text(
+                  _infoMessage!,
+                  style: TextStyle(color: Colors.green.shade800, fontSize: 13),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             if (_errorMessage != null) ...[
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

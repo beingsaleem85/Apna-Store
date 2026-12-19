@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/routes/app_router.dart';
 import '../../../core/services/app_auth_provider.dart';
 import '../../../core/services/app_state_provider.dart';
+import '../../../core/errors/failures.dart';
 import '../../../core/services/supabase_seller_service.dart';
 import '../../../core/constants/theme.dart';
 
@@ -189,7 +190,18 @@ class _SellerLoginScreenState extends State<SellerLoginScreen> {
 
     try {
       final authProvider = Provider.of<AppAuthProvider>(context, listen: false);
+      final supabaseSeller = Provider.of<SupabaseSellerService>(context, listen: false);
       final role = await authProvider.login(_emailController.text, _passwordController.text);
+
+      // Seller who signed up while email confirmation was required: create the
+      // store now that there is a session.
+      var ownsStore = false;
+      try {
+        await supabaseSeller.completePendingSellerRegistration();
+        ownsStore = await supabaseSeller.ownsSellerStore();
+      } catch (e) {
+        debugPrint('Pending seller registration could not be completed: $e');
+      }
 
       if (!mounted) return;
 
@@ -208,7 +220,9 @@ class _SellerLoginScreenState extends State<SellerLoginScreen> {
           if (mounted) {
             setState(() {
               _isLoading = false;
-              _errorMessage = 'This account is not registered as a seller.';
+              _errorMessage = ownsStore
+                  ? 'Your store application has been received and is pending approval. You can sign in once it is approved.'
+                  : 'This account is not registered as a seller.';
             });
           }
         }
@@ -222,7 +236,9 @@ class _SellerLoginScreenState extends State<SellerLoginScreen> {
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _errorMessage = 'Invalid email address or password.';
+          // AppAuthProvider.login already reduces errors to safe messages
+          // (wrong credentials stay generic; unconfirmed email is explained).
+          _errorMessage = e is Failure ? e.message : 'Invalid email address or password.';
         });
       }
     }
@@ -801,7 +817,7 @@ class _SellerRegisterScreenState extends State<SellerRegisterScreen> {
                           final appState = Provider.of<AppStateProvider>(context, listen: false);
 
                           try {
-                            await supabaseSeller.registerSeller(
+                            final createdStore = await supabaseSeller.registerSeller(
                               email: _emailController.text,
                               password: _passwordController.text,
                               fullName: _fullNameController.text,
@@ -837,7 +853,13 @@ class _SellerRegisterScreenState extends State<SellerRegisterScreen> {
                             if (mounted) {
                               setState(() => _isSubmitting = false);
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Registration submitted! Status: Pending Approval. Please sign in.'), backgroundColor: Colors.green),
+                                SnackBar(
+                                  content: Text(createdStore == null
+                                      ? 'Registration received. Please confirm your email using the link we sent, then sign in to finish setting up your store.'
+                                      : 'Registration submitted! Status: Pending Approval. Please sign in.'),
+                                  backgroundColor: Colors.green,
+                                  duration: const Duration(seconds: 6),
+                                ),
                               );
                               Navigator.pushReplacementNamed(context, '/seller/login');
                             }

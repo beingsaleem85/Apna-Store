@@ -5,6 +5,26 @@ import '../errors/failures.dart';
 
 enum AuthStatus { unknown, authenticated, unauthenticated }
 
+/// Result of a sign-up. When "Confirm email" is enabled in Supabase Auth,
+/// sign-up returns a user but no session: the user must click the link in
+/// the confirmation email before they can sign in.
+class SignUpResult {
+  const SignUpResult({required this.user, required this.needsEmailConfirmation});
+
+  factory SignUpResult.fromResponse(AuthResponse response) => SignUpResult(
+        user: response.user,
+        needsEmailConfirmation: response.session == null,
+      );
+
+  final User? user;
+  final bool needsEmailConfirmation;
+
+  /// Shown to the user after sign-up when confirmation is required.
+  static const String confirmEmailMessage =
+      'Account created. We have sent a confirmation link to your email. '
+      'Please open it, then sign in.';
+}
+
 /// Centralized authentication authority backed by Supabase Auth and protected `user_roles` database table.
 class AppAuthProvider extends ChangeNotifier {
   final SupabaseClient? _injected;
@@ -178,8 +198,13 @@ class AppAuthProvider extends ChangeNotifier {
       _currentUser = null;
       _currentRole = null;
       _verifiedRole = null;
-      
-      const failure = AuthenticationFailure(message: 'Invalid email address or password.');
+
+      // Keep specific, non-enumerating messages (unconfirmed email, deactivated
+      // account, thrown above); everything else stays generic.
+      final mapped = FailureMapper.mapException(e);
+      final failure = (e is AuthenticationFailure || mapped.code == 'email_not_confirmed')
+          ? mapped
+          : const AuthenticationFailure(message: 'Invalid email address or password.');
       _errorMessage = failure.message;
       notifyListeners();
       throw failure;
@@ -187,7 +212,8 @@ class AppAuthProvider extends ChangeNotifier {
   }
 
   /// Signs up a new user via Supabase Auth.
-  Future<User?> signUp({
+  /// Check [SignUpResult.needsEmailConfirmation] before treating the user as signed in.
+  Future<SignUpResult> signUp({
     required String email,
     required String password,
     required String fullName,
@@ -205,7 +231,7 @@ class AppAuthProvider extends ChangeNotifier {
 
       _isLoading = false;
       notifyListeners();
-      return response.user;
+      return SignUpResult.fromResponse(response);
     } catch (e, st) {
       _isLoading = false;
       final failure = FailureMapper.mapException(e, st);

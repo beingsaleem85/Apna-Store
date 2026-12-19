@@ -135,12 +135,24 @@ class UnknownFailure extends Failure {
 class FailureMapper {
   FailureMapper._();
 
+  static const String emailNotConfirmedMessage =
+      'Please confirm your email first. Open the link we sent to your inbox, then sign in again.';
+
   static Failure mapException(dynamic exception, [StackTrace? stackTrace]) {
     if (exception is Failure) {
       return exception;
     }
 
     if (exception is AuthException) {
+      if (exception.code == 'email_not_confirmed' ||
+          exception.message.toLowerCase().contains('email not confirmed')) {
+        return AuthenticationFailure(
+          message: emailNotConfirmedMessage,
+          code: 'email_not_confirmed',
+          originalException: exception,
+          stackTrace: stackTrace,
+        );
+      }
       return AuthenticationFailure(
         message: exception.message,
         code: exception.statusCode,
