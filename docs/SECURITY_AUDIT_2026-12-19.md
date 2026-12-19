@@ -292,6 +292,17 @@ Fixes are in the working tree, not yet committed or deployed. Database changes a
 - Edge functions `deactivate-user` and `reactivate-user` were deployed; production had none before. The production site is in their default CORS allow-list, so the `ALLOWED_ORIGINS` secret is optional. Other origins are refused, and so are calls without a logged-in user.
 - Still manual in the Supabase dashboard: the password rules, email confirmation, leaked-password protection, CAPTCHA, SMTP, and the site URL / redirect allow-list.
 
+**Email confirmation and CAPTCHA support in the app (2026-12-20):**
+
+- Sign-up handles "Confirm email": with no session it shows a check-your-email message, and a seller's store is created at their first sign-in. It stays off until SMTP (which needs your own domain) is set up.
+- Every sign-in, sign-up and password-reset form shows a Cloudflare Turnstile check when the app is built with `TURNSTILE_SITE_KEY`, and sends the token to Supabase. Without the key the forms work as before.
+- Roll out CAPTCHA in this order, or nobody can sign in:
+  1. Create a Turnstile widget in Cloudflare (Managed mode) with hostnames `apna-store-sigma.vercel.app` and `localhost`.
+  2. Set the **site key** (public) as the Vercel env var `TURNSTILE_SITE_KEY` (Production and Preview), redeploy, and check that the widget appears.
+  3. Only then enable CAPTCHA in Supabase: Authentication → Attack Protection → Turnstile, with the **secret key**.
+  4. Android/iOS builds also need `--dart-define=TURNSTILE_SITE_KEY=...`; builds without it can't sign in once CAPTCHA is on.
+- To turn CAPTCHA off: disable it in Supabase first, then remove the Vercel env var.
+
 **Behaviour changes to expect after deploying:**
 
 - Orders of Rs. 5000 or more now get free shipping at checkout, matching what the quote already showed.

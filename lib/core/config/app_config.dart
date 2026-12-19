@@ -17,6 +17,16 @@ class AppConfig {
     return const String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
   }
 
+  /// Cloudflare Turnstile site key (public) from `TURNSTILE_SITE_KEY`.
+  /// Empty means CAPTCHA is not shown. Set it only after CAPTCHA protection
+  /// (Turnstile + secret key) is enabled in Supabase Auth, and vice versa.
+  static String get turnstileSiteKey {
+    return const String.fromEnvironment('TURNSTILE_SITE_KEY');
+  }
+
+  /// True when login/sign-up forms must collect a CAPTCHA token.
+  static bool get captchaEnabled => turnstileSiteKey.isNotEmpty;
+
   /// Environment mode (e.g. `development`, `staging`, `production`).
   static String get environment {
     return const String.fromEnvironment('APP_ENV', defaultValue: 'development');

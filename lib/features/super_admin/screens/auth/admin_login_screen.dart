@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/routes/app_router.dart';
+import '../../../../core/errors/failures.dart';
 import '../../../../core/services/app_auth_provider.dart';
+import '../../../../core/widgets/captcha_field.dart';
 import '../../core/theme/admin_theme.dart';
 import '../../services/super_admin_provider.dart';
 
@@ -20,6 +22,7 @@ class _SuperAdminLoginScreenState extends State<SuperAdminLoginScreen> {
   bool _rememberMe = true;
   bool _isLoading = false;
   String? _errorMessage;
+  final _captcha = CaptchaController();
 
   @override
   void initState() {
@@ -32,6 +35,7 @@ class _SuperAdminLoginScreenState extends State<SuperAdminLoginScreen> {
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _captcha.dispose();
     super.dispose();
   }
 
@@ -154,7 +158,9 @@ class _SuperAdminLoginScreenState extends State<SuperAdminLoginScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 16),
+                      CaptchaField(controller: _captcha, action: 'admin_login'),
+                      const SizedBox(height: 8),
 
                       // Login Button
                       SizedBox(
@@ -184,6 +190,10 @@ class _SuperAdminLoginScreenState extends State<SuperAdminLoginScreen> {
 
   void _performAdminLogin() async {
     if (!_formKey.currentState!.validate()) return;
+    if (!_captcha.isReady) {
+      setState(() => _errorMessage = CaptchaController.missingTokenMessage);
+      return;
+    }
 
     setState(() {
       _isLoading = true;
@@ -192,7 +202,8 @@ class _SuperAdminLoginScreenState extends State<SuperAdminLoginScreen> {
 
     try {
       final authProvider = Provider.of<AppAuthProvider>(context, listen: false);
-      final role = await authProvider.login(_emailController.text, _passwordController.text);
+      final role = await authProvider.login(_emailController.text, _passwordController.text, captchaToken: _captcha.token);
+      _captcha.reset(); // tokens are single-use
 
       if (!mounted) return;
 
@@ -214,10 +225,11 @@ class _SuperAdminLoginScreenState extends State<SuperAdminLoginScreen> {
         });
       }
     } catch (e) {
+      _captcha.reset();
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _errorMessage = 'Invalid email address or password.';
+          _errorMessage = e is Failure ? e.message : 'Invalid email address or password.';
         });
       }
     }

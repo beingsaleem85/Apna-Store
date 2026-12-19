@@ -17,7 +17,7 @@ class SupabaseService extends ChangeNotifier {
   User? get currentUser => _supabase.auth.currentUser;
 
   // 1. Email Password Login
-  Future<String?> login(String email, String password) async {
+  Future<String?> login(String email, String password, {String? captchaToken}) async {
     _isLoading = true;
     notifyListeners();
 
@@ -25,6 +25,7 @@ class SupabaseService extends ChangeNotifier {
       final AuthResponse response = await _supabase.auth.signInWithPassword(
         email: email,
         password: password,
+        captchaToken: captchaToken,
       );
 
       if (response.user != null) {
@@ -51,7 +52,7 @@ class SupabaseService extends ChangeNotifier {
   }
 
   // 2. Email Password Sign Up
-  Future<User?> signUp(String email, String password, {String role = 'buyer'}) async {
+  Future<User?> signUp(String email, String password, {String role = 'buyer', String? captchaToken}) async {
     _isLoading = true;
     notifyListeners();
 
@@ -60,6 +61,7 @@ class SupabaseService extends ChangeNotifier {
         email: email,
         password: password,
         data: {'role': role},
+        captchaToken: captchaToken,
       );
 
       _isLoading = false;

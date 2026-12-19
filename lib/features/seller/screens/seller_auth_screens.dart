@@ -5,6 +5,7 @@ import '../../../core/routes/app_router.dart';
 import '../../../core/services/app_auth_provider.dart';
 import '../../../core/services/app_state_provider.dart';
 import '../../../core/errors/failures.dart';
+import '../../../core/widgets/captcha_field.dart';
 import '../../../core/services/supabase_seller_service.dart';
 import '../../../core/constants/theme.dart';
 
@@ -23,11 +24,13 @@ class _SellerLoginScreenState extends State<SellerLoginScreen> {
   bool _isLoading = false;
   String? _errorMessage;
   final _formKey = GlobalKey<FormState>();
+  final _captcha = CaptchaController();
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _captcha.dispose();
     super.dispose();
   }
 
@@ -140,7 +143,9 @@ class _SellerLoginScreenState extends State<SellerLoginScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 16),
+                    CaptchaField(controller: _captcha, action: 'seller_login'),
+                    const SizedBox(height: 8),
 
                     // Login Button
                     ElevatedButton(
@@ -182,6 +187,10 @@ class _SellerLoginScreenState extends State<SellerLoginScreen> {
 
   void _performSellerLogin() async {
     if (!_formKey.currentState!.validate()) return;
+    if (!_captcha.isReady) {
+      setState(() => _errorMessage = CaptchaController.missingTokenMessage);
+      return;
+    }
 
     setState(() {
       _isLoading = true;
@@ -191,7 +200,12 @@ class _SellerLoginScreenState extends State<SellerLoginScreen> {
     try {
       final authProvider = Provider.of<AppAuthProvider>(context, listen: false);
       final supabaseSeller = Provider.of<SupabaseSellerService>(context, listen: false);
-      final role = await authProvider.login(_emailController.text, _passwordController.text);
+      final role = await authProvider.login(
+        _emailController.text,
+        _passwordController.text,
+        captchaToken: _captcha.token,
+      );
+      _captcha.reset(); // tokens are single-use
 
       // Seller who signed up while email confirmation was required: create the
       // store now that there is a session.
@@ -236,6 +250,7 @@ class _SellerLoginScreenState extends State<SellerLoginScreen> {
       if (mounted) {
         setState(() {
           _isLoading = false;
+          _captcha.reset();
           // AppAuthProvider.login already reduces errors to safe messages
           // (wrong credentials stay generic; unconfirmed email is explained).
           _errorMessage = e is Failure ? e.message : 'Invalid email address or password.';
@@ -299,6 +314,7 @@ class _SellerRegisterScreenState extends State<SellerRegisterScreen> {
   // Step 6 (Review & Submit)
   bool _acceptTerms = false;
   bool _isSubmitting = false;
+  final _captcha = CaptchaController();
 
   @override
   void initState() {
@@ -333,6 +349,7 @@ class _SellerRegisterScreenState extends State<SellerRegisterScreen> {
     _storeBannerController.dispose();
     _storeDescController.dispose();
     _pickupAddressController.dispose();
+    _captcha.dispose();
     super.dispose();
   }
 
@@ -798,7 +815,9 @@ class _SellerRegisterScreenState extends State<SellerRegisterScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 8),
+          CaptchaField(controller: _captcha, action: 'seller_signup'),
+          const SizedBox(height: 16),
 
           Row(
             children: [
@@ -812,6 +831,12 @@ class _SellerRegisterScreenState extends State<SellerRegisterScreen> {
                   onPressed: _isSubmitting || !_acceptTerms
                       ? null
                       : () async {
+                          if (!_captcha.isReady) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text(CaptchaController.missingTokenMessage), backgroundColor: Colors.redAccent),
+                            );
+                            return;
+                          }
                           setState(() => _isSubmitting = true);
                           final supabaseSeller = Provider.of<SupabaseSellerService>(context, listen: false);
                           final appState = Provider.of<AppStateProvider>(context, listen: false);
@@ -830,7 +855,9 @@ class _SellerRegisterScreenState extends State<SellerRegisterScreen> {
                               businessAddress: _businessAddressController.text,
                               category: _storeCategory,
                               shopDescription: _storeDescController.text,
+                              captchaToken: _captcha.token,
                             );
+                            _captcha.reset(); // tokens are single-use
 
                             await appState.registerSeller(
                               fullName: _fullNameController.text,
@@ -864,10 +891,11 @@ class _SellerRegisterScreenState extends State<SellerRegisterScreen> {
                               Navigator.pushReplacementNamed(context, '/seller/login');
                             }
                           } catch (e) {
+                            _captcha.reset();
                             if (mounted) {
                               setState(() => _isSubmitting = false);
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(e.toString()), backgroundColor: Colors.redAccent),
+                                SnackBar(content: Text(e is Failure ? e.message : e.toString()), backgroundColor: Colors.redAccent),
                               );
                             }
                           }
@@ -991,10 +1019,12 @@ class _SellerForgotPasswordScreenState extends State<SellerForgotPasswordScreen>
   final _formKey = GlobalKey<FormState>();
   bool _isLoading = false;
   bool _isSubmitted = false;
+  final _captcha = CaptchaController();
 
   @override
   void dispose() {
     _emailController.dispose();
+    _captcha.dispose();
     super.dispose();
   }
 
@@ -1079,7 +1109,9 @@ class _SellerForgotPasswordScreenState extends State<SellerForgotPasswordScreen>
                           return null;
                         },
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 16),
+                      CaptchaField(controller: _captcha, action: 'password_reset'),
+                      const SizedBox(height: 8),
                       ElevatedButton(
                         onPressed: _isLoading ? null : _handlePasswordReset,
                         style: ElevatedButton.styleFrom(
@@ -1104,10 +1136,29 @@ class _SellerForgotPasswordScreenState extends State<SellerForgotPasswordScreen>
   void _handlePasswordReset() async {
     if (!_formKey.currentState!.validate()) return;
 
+    if (!_captcha.isReady) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text(CaptchaController.missingTokenMessage), backgroundColor: Colors.redAccent),
+      );
+      return;
+    }
+
     setState(() => _isLoading = true);
 
     final authProvider = Provider.of<AppAuthProvider>(context, listen: false);
-    await authProvider.resetPasswordForEmail(_emailController.text);
+    try {
+      await authProvider.resetPasswordForEmail(_emailController.text, captchaToken: _captcha.token);
+    } on Failure catch (e) {
+      // Only a failed security check is reported; nothing reveals whether the email exists.
+      _captcha.reset();
+      if (mounted) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.message), backgroundColor: Colors.redAccent),
+        );
+      }
+      return;
+    }
 
     if (mounted) {
       setState(() {

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../core/errors/failures.dart';
 import '../../../core/services/app_auth_provider.dart';
+import '../../../core/widgets/captcha_field.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -15,16 +17,22 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   bool _isLoading = false;
   String? _errorMessage;
+  final _captcha = CaptchaController();
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _captcha.dispose();
     super.dispose();
   }
 
   void _handleLogin() async {
     if (!_formKey.currentState!.validate()) return;
+    if (!_captcha.isReady) {
+      setState(() => _errorMessage = CaptchaController.missingTokenMessage);
+      return;
+    }
 
     setState(() {
       _isLoading = true;
@@ -33,7 +41,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       final authProvider = Provider.of<AppAuthProvider>(context, listen: false);
-      final role = await authProvider.login(_emailController.text, _passwordController.text);
+      final role = await authProvider.login(_emailController.text, _passwordController.text, captchaToken: _captcha.token);
 
       if (!mounted) return;
 
@@ -48,10 +56,11 @@ class _LoginScreenState extends State<LoginScreen> {
         Navigator.pushReplacementNamed(context, '/buyer');
       }
     } catch (e) {
+      _captcha.reset();
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _errorMessage = 'Invalid email address or password.';
+          _errorMessage = e is Failure ? e.message : 'Invalid email address or password.';
         });
       }
     }
@@ -141,7 +150,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         validator: (val) => val == null || val.length < 6 ? 'Min 6 characters' : null,
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 16),
+                      CaptchaField(controller: _captcha, action: 'login'),
+                      const SizedBox(height: 8),
 
                       SizedBox(
                         width: double.infinity,

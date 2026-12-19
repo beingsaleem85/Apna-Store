@@ -163,7 +163,8 @@ class AppAuthProvider extends ChangeNotifier {
   }
 
   /// Canonical login strictly against Supabase Auth endpoint.
-  Future<String?> login(String email, String password) async {
+  /// [captchaToken] is required by Supabase when CAPTCHA protection is on.
+  Future<String?> login(String email, String password, {String? captchaToken}) async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
@@ -172,6 +173,7 @@ class AppAuthProvider extends ChangeNotifier {
       final AuthResponse response = await _supabase.auth.signInWithPassword(
         email: email.trim(),
         password: password,
+        captchaToken: captchaToken,
       );
 
       final user = response.user;
@@ -202,7 +204,9 @@ class AppAuthProvider extends ChangeNotifier {
       // Keep specific, non-enumerating messages (unconfirmed email, deactivated
       // account, thrown above); everything else stays generic.
       final mapped = FailureMapper.mapException(e);
-      final failure = (e is AuthenticationFailure || mapped.code == 'email_not_confirmed')
+      final failure = (e is AuthenticationFailure ||
+              mapped.code == 'email_not_confirmed' ||
+              mapped.code == 'captcha_failed')
           ? mapped
           : const AuthenticationFailure(message: 'Invalid email address or password.');
       _errorMessage = failure.message;
@@ -217,6 +221,7 @@ class AppAuthProvider extends ChangeNotifier {
     required String email,
     required String password,
     required String fullName,
+    String? captchaToken,
   }) async {
     _isLoading = true;
     _errorMessage = null;
@@ -227,6 +232,7 @@ class AppAuthProvider extends ChangeNotifier {
         email: email.trim(),
         password: password,
         data: {'full_name': fullName},
+        captchaToken: captchaToken,
       );
 
       _isLoading = false;
@@ -243,19 +249,22 @@ class AppAuthProvider extends ChangeNotifier {
 
   /// Requests password reset email via Supabase Auth.
   /// Safe output does not reveal whether the email exists in the database.
-  Future<bool> resetPasswordForEmail(String email) async {
+  Future<bool> resetPasswordForEmail(String email, {String? captchaToken}) async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      await _supabase.auth.resetPasswordForEmail(email.trim());
+      await _supabase.auth.resetPasswordForEmail(email.trim(), captchaToken: captchaToken);
       _isLoading = false;
       notifyListeners();
       return true;
     } catch (e) {
       _isLoading = false;
       notifyListeners();
+      // A failed CAPTCHA says nothing about the account, so report it.
+      final mapped = FailureMapper.mapException(e);
+      if (mapped.code == 'captcha_failed') throw mapped;
       // Always return true to caller to prevent account enumeration
       return true;
     }

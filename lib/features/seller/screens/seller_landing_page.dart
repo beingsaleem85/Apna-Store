@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/services/app_state_provider.dart';
+import '../../../core/errors/failures.dart';
 import '../../../core/services/app_auth_provider.dart';
+import '../../../core/services/supabase_seller_service.dart';
+import '../../../core/widgets/captcha_field.dart';
 import '../../../core/routes/app_router.dart';
 import '../../../core/constants/theme.dart';
 import '../../../core/widgets/dev_version_banner.dart';
@@ -20,6 +23,7 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
   bool _rememberMe = false;
   bool _obscurePassword = true;
   final _heroLoginFormKey = GlobalKey<FormState>();
+  final _captcha = CaptchaController();
 
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _benefitsKey = GlobalKey();
@@ -44,6 +48,7 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
     _emailController.dispose();
     _passwordController.dispose();
     _scrollController.dispose();
+    _captcha.dispose();
     super.dispose();
   }
   Widget build(BuildContext context) {
@@ -499,14 +504,34 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
                   const Text('Remember Me', style: TextStyle(color: AppTheme.darkText, fontSize: 13)),
                 ],
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
+              CaptchaField(controller: _captcha, action: 'seller_login'),
+              const SizedBox(height: 8),
 
               ElevatedButton(
                 onPressed: () async {
                   if (_heroLoginFormKey.currentState!.validate()) {
+                    if (!_captcha.isReady) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text(CaptchaController.missingTokenMessage), backgroundColor: Colors.redAccent),
+                      );
+                      return;
+                    }
                     try {
                       final authProvider = Provider.of<AppAuthProvider>(context, listen: false);
-                      final role = await authProvider.login(_emailController.text, _passwordController.text);
+                      final supabaseSeller = Provider.of<SupabaseSellerService>(context, listen: false);
+                      final role = await authProvider.login(
+                        _emailController.text,
+                        _passwordController.text,
+                        captchaToken: _captcha.token,
+                      );
+                      _captcha.reset(); // tokens are single-use
+                      // Seller who signed up while email confirmation was on.
+                      try {
+                        await supabaseSeller.completePendingSellerRegistration();
+                      } catch (e) {
+                        debugPrint('Pending seller registration could not be completed: $e');
+                      }
                       if (!mounted) return;
                       final currentUser = authProvider.currentUser;
                       if (currentUser != null) {
@@ -534,9 +559,13 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
                         );
                       }
                     } catch (e) {
+                      _captcha.reset();
                       if (!mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Invalid email address or password.'), backgroundColor: Colors.redAccent),
+                        SnackBar(
+                          content: Text(e is Failure ? e.message : 'Invalid email address or password.'),
+                          backgroundColor: Colors.redAccent,
+                        ),
                       );
                     }
                   }

@@ -39,7 +39,12 @@ flutter pub get
 flutter build web --release \
   --dart-define=SUPABASE_URL="$SUPABASE_URL" \
   --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
-  --dart-define=APP_ENV="${APP_ENV:-production}"
+  --dart-define=APP_ENV="${APP_ENV:-production}" \
+  --dart-define=TURNSTILE_SITE_KEY="${TURNSTILE_SITE_KEY:-}"
+
+# CAPTCHA: TURNSTILE_SITE_KEY (public) must be set exactly when CAPTCHA
+# protection is enabled in Supabase Auth; otherwise sign-in breaks.
+if [ -n "${TURNSTILE_SITE_KEY:-}" ]; then echo "CAPTCHA: enabled"; else echo "CAPTCHA: disabled (no TURNSTILE_SITE_KEY)"; fi
 
 test -f build/web/index.html || { echo "ERROR: build/web/index.html missing" >&2; exit 1; }
 echo "=== Build complete ==="

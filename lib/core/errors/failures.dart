@@ -135,6 +135,9 @@ class UnknownFailure extends Failure {
 class FailureMapper {
   FailureMapper._();
 
+  static const String captchaFailedMessage =
+      'Security check failed or expired. Please complete it again and retry.';
+
   static const String emailNotConfirmedMessage =
       'Please confirm your email first. Open the link we sent to your inbox, then sign in again.';
 
@@ -144,6 +147,15 @@ class FailureMapper {
     }
 
     if (exception is AuthException) {
+      if (exception.code == 'captcha_failed' ||
+          exception.message.toLowerCase().contains('captcha')) {
+        return AuthenticationFailure(
+          message: captchaFailedMessage,
+          code: 'captcha_failed',
+          originalException: exception,
+          stackTrace: stackTrace,
+        );
+      }
       if (exception.code == 'email_not_confirmed' ||
           exception.message.toLowerCase().contains('email not confirmed')) {
         return AuthenticationFailure(

@@ -47,6 +47,7 @@ class SupabaseSellerService extends ChangeNotifier {
     required String businessAddress,
     required String category,
     required String shopDescription,
+    String? captchaToken,
   }) async {
     _isLoading = true;
     _errorMessage = null;
@@ -76,6 +77,7 @@ class SupabaseSellerService extends ChangeNotifier {
           'store_name': storeName,
           pendingSellerStoreKey: pendingStore,
         },
+        captchaToken: captchaToken,
       );
 
       final user = authRes.user;
@@ -216,6 +218,7 @@ class SupabaseSellerService extends ChangeNotifier {
   Future<SellerStoreDto?> loginSeller({
     required String email,
     required String password,
+    String? captchaToken,
   }) async {
     _isLoading = true;
     _errorMessage = null;
@@ -225,6 +228,7 @@ class SupabaseSellerService extends ChangeNotifier {
       final AuthResponse authRes = await _supabase.auth.signInWithPassword(
         email: email,
         password: password,
+        captchaToken: captchaToken,
       );
 
       final user = authRes.user;
@@ -393,9 +397,9 @@ class SupabaseSellerService extends ChangeNotifier {
   // ----------------------------------------------------
   // 6. PASSWORD RESET REQUEST
   // ----------------------------------------------------
-  Future<bool> resetPassword(String email) async {
+  Future<bool> resetPassword(String email, {String? captchaToken}) async {
     try {
-      await _supabase.auth.resetPasswordForEmail(email);
+      await _supabase.auth.resetPasswordForEmail(email, captchaToken: captchaToken);
       return true;
     } catch (e, st) {
       throw FailureMapper.mapException(e, st);

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/constants/app_breakpoints.dart';
 import '../../../../core/services/app_auth_provider.dart';
 import '../../../../core/services/app_state_provider.dart';
+import '../../../../core/widgets/captcha_field.dart';
 
 class CustomerAuthDialogContent extends StatefulWidget {
   final VoidCallback onAuthSuccess;
@@ -29,6 +30,8 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
   bool _isOtpSent = false;
   String? _errorMessage;
   String? _infoMessage;
+  final _loginCaptcha = CaptchaController();
+  final _signupCaptcha = CaptchaController();
 
   @override
   void dispose() {
@@ -38,6 +41,8 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
     _phoneCtrl.dispose();
     _otpCtrl.dispose();
     _confirmPasswordCtrl.dispose();
+    _loginCaptcha.dispose();
+    _signupCaptcha.dispose();
     super.dispose();
   }
 
@@ -79,6 +84,10 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
       setState(() => _errorMessage = 'Password must be at least 6 characters.');
       return;
     }
+    if (!_loginCaptcha.isReady) {
+      setState(() => _errorMessage = CaptchaController.missingTokenMessage);
+      return;
+    }
 
     setState(() {
       _errorMessage = null;
@@ -86,10 +95,11 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
     });
     try {
       final auth = Provider.of<AppAuthProvider>(context, listen: false);
-      await auth.login(email, password);
+      await auth.login(email, password, captchaToken: _loginCaptcha.token);
       widget.onAuthSuccess();
       if (mounted) Navigator.pop(context);
     } catch (e) {
+      _loginCaptcha.reset();
       if (mounted) {
         setState(() => _errorMessage = (e is Failure ? e.message : e.toString().replaceFirst('Exception: ', '')));
       }
@@ -119,6 +129,10 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
       setState(() => _errorMessage = 'Passwords do not match.');
       return;
     }
+    if (!_signupCaptcha.isReady) {
+      setState(() => _errorMessage = CaptchaController.missingTokenMessage);
+      return;
+    }
 
     setState(() {
       _errorMessage = null;
@@ -130,7 +144,9 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
         email: email,
         password: password,
         fullName: name,
+        captchaToken: _signupCaptcha.token,
       );
+      _signupCaptcha.reset(); // tokens are single-use
       if (result.needsEmailConfirmation) {
         // Not signed in yet: ask the user to confirm their email, then sign in.
         if (mounted) {
@@ -145,6 +161,7 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
       widget.onAuthSuccess();
       if (mounted) Navigator.pop(context);
     } catch (e) {
+      _signupCaptcha.reset();
       if (mounted) {
         setState(() => _errorMessage = (e is Failure ? e.message : e.toString().replaceFirst('Exception: ', '')));
       }
@@ -365,7 +382,9 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
                   ),
                   obscureText: true,
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
+                CaptchaField(controller: _loginCaptcha, action: 'login'),
+                const SizedBox(height: 8),
                 ElevatedButton(
                   onPressed: _login,
                   style: ElevatedButton.styleFrom(
@@ -437,7 +456,9 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
                 ),
                 obscureText: true,
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
+              CaptchaField(controller: _signupCaptcha, action: 'signup'),
+              const SizedBox(height: 8),
               ElevatedButton(
                 onPressed: _register,
                 style: ElevatedButton.styleFrom(

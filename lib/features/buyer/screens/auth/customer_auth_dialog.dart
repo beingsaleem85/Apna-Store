@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:apna_store/core/constants/app_breakpoints.dart';
 import 'package:apna_store/core/services/app_auth_provider.dart';
 import 'package:apna_store/core/services/app_state_provider.dart';
+import 'package:apna_store/core/widgets/captcha_field.dart';
 
 void showCustomerAuthDialog(BuildContext context, {VoidCallback? onAuthSuccess, String? targetAction}) {
   showDialog(
@@ -46,6 +47,7 @@ class _CustomerAuthDialogState extends State<CustomerAuthDialog> with SingleTick
   bool _isSuccess = false;
   String? _errorMessage;
   String? _infoMessage;
+  final _captcha = CaptchaController();
 
   @override
   void initState() {
@@ -61,6 +63,7 @@ class _CustomerAuthDialogState extends State<CustomerAuthDialog> with SingleTick
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _captcha.dispose();
     super.dispose();
   }
 
@@ -78,6 +81,10 @@ class _CustomerAuthDialogState extends State<CustomerAuthDialog> with SingleTick
         : (password.isEmpty ? 'Please enter your password.' : null);
     if (passwordError != null) {
       setState(() => _errorMessage = passwordError);
+      return;
+    }
+    if (!_captcha.isReady) {
+      setState(() => _errorMessage = CaptchaController.missingTokenMessage);
       return;
     }
 
@@ -101,7 +108,9 @@ class _CustomerAuthDialogState extends State<CustomerAuthDialog> with SingleTick
           email: email,
           password: password,
           fullName: name,
+          captchaToken: _captcha.token,
         );
+        _captcha.reset(); // tokens are single-use
         if (result.needsEmailConfirmation) {
           // Not signed in yet: ask the user to confirm their email, then sign in.
           if (mounted) {
@@ -115,7 +124,7 @@ class _CustomerAuthDialogState extends State<CustomerAuthDialog> with SingleTick
           return;
         }
       } else {
-        await authProvider.login(email, password);
+        await authProvider.login(email, password, captchaToken: _captcha.token);
       }
 
       if (mounted) {
@@ -131,6 +140,7 @@ class _CustomerAuthDialogState extends State<CustomerAuthDialog> with SingleTick
         });
       }
     } catch (e) {
+      _captcha.reset();
       if (mounted) {
         setState(() {
           _isLoading = false;
@@ -467,7 +477,9 @@ class _CustomerAuthDialogState extends State<CustomerAuthDialog> with SingleTick
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 8),
+                  CaptchaField(controller: _captcha, action: _isSignUpMode ? 'signup' : 'login'),
+                  const SizedBox(height: 8),
 
                   SizedBox(
                     height: 44,

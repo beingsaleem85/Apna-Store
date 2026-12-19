@@ -1,11 +1,13 @@
 # Apna Store - Vercel Deployment Script
 param (
     [string]$SupabaseUrl = "https://ycpcddegzsdjdnrnoxpk.supabase.co",
-    [string]$SupabaseAnonKey = "sb_publishable_OitX-6C7RRwDT10V8QMPrw_ouIlF6it"
+    [string]$SupabaseAnonKey = "sb_publishable_OitX-6C7RRwDT10V8QMPrw_ouIlF6it",
+    # Public Cloudflare Turnstile site key; leave empty while CAPTCHA is off in Supabase.
+    [string]$TurnstileSiteKey = $env:TURNSTILE_SITE_KEY
 )
 
 Write-Host "1. Building Flutter Web release with Supabase config..." -ForegroundColor Cyan
-flutter build web --release --dart-define=SUPABASE_URL=$SupabaseUrl --dart-define=SUPABASE_ANON_KEY=$SupabaseAnonKey --dart-define=APP_ENV=production
+flutter build web --release --dart-define=SUPABASE_URL=$SupabaseUrl --dart-define=SUPABASE_ANON_KEY=$SupabaseAnonKey --dart-define=APP_ENV=production --dart-define=TURNSTILE_SITE_KEY=$TurnstileSiteKey
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Flutter build failed."
     exit $LASTEXITCODE
