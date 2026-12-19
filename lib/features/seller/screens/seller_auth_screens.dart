@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:apna_store/core/utils/password_policy.dart';
 import 'package:provider/provider.dart';
 import '../../../core/routes/app_router.dart';
 import '../../../core/services/app_auth_provider.dart';
@@ -949,6 +950,7 @@ class _SellerRegisterScreenState extends State<SellerRegisterScreen> {
       validator: (val) {
         if (val == null || val.isEmpty) return 'Required';
         if (validateConfirm && val != _passwordController.text) return 'Passwords do not match';
+        if (!validateConfirm) return PasswordPolicy.validateNew(val);
         return null;
       },
     );

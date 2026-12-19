@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../errors/failures.dart';
+import 'app_auth_provider.dart';
 
 class SupabaseService extends ChangeNotifier {
   final SupabaseClient? _injected;
@@ -27,13 +28,14 @@ class SupabaseService extends ChangeNotifier {
       );
 
       if (response.user != null) {
-        final data = await _supabase
-            .from('profiles')
+        // Role comes from the protected user_roles table, never from the
+        // user-editable profiles row.
+        final rows = await _supabase
+            .from('user_roles')
             .select('role')
-            .eq('id', response.user!.id)
-            .single();
+            .eq('user_id', response.user!.id);
 
-        _userRole = data['role'] as String?;
+        _userRole = AppAuthProvider.pickHighestRole(rows as List);
         _isLoading = false;
         notifyListeners();
         return _userRole;

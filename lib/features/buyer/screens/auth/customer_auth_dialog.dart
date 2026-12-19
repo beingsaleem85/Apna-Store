@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:apna_store/core/utils/password_policy.dart';
 import 'package:provider/provider.dart';
 import 'package:apna_store/core/constants/app_breakpoints.dart';
 import 'package:apna_store/core/services/app_auth_provider.dart';
@@ -70,8 +71,11 @@ class _CustomerAuthDialogState extends State<CustomerAuthDialog> with SingleTick
       setState(() => _errorMessage = 'Please enter a valid email address.');
       return;
     }
-    if (password.length < 6) {
-      setState(() => _errorMessage = 'Password must be at least 6 characters long.');
+    final passwordError = _isSignUpMode
+        ? PasswordPolicy.validateNew(password)
+        : (password.isEmpty ? 'Please enter your password.' : null);
+    if (passwordError != null) {
+      setState(() => _errorMessage = passwordError);
       return;
     }
 

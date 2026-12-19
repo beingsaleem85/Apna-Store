@@ -26,6 +26,25 @@ class AppAuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Last role loaded from the protected `user_roles` table for the active session.
+  /// Used by route guards; never derived from user-editable metadata.
+  static String? _verifiedRole;
+  static String? get verifiedRole => _verifiedRole;
+
+  static const List<String> _rolePriority = ['owner', 'super_admin', 'admin', 'seller', 'buyer'];
+
+  /// Picks the most privileged role from `user_roles` rows (a user can hold several).
+  static String pickHighestRole(Iterable<dynamic> rows) {
+    final roles = rows
+        .map((r) => (r is Map ? r['role'] : null)?.toString().toLowerCase())
+        .whereType<String>()
+        .toSet();
+    for (final role in _rolePriority) {
+      if (roles.contains(role)) return role;
+    }
+    return 'buyer';
+  }
+
   AuthStatus get status => _status;
   bool get isAuthenticated => _status == AuthStatus.authenticated;
   bool get isUnknown => _status == AuthStatus.unknown;
@@ -66,6 +85,7 @@ class AppAuthProvider extends ChangeNotifier {
         } else {
           _currentUser = null;
           _currentRole = null;
+          _verifiedRole = null;
           _isEmailVerified = false;
           _status = AuthStatus.unauthenticated;
         }
@@ -104,18 +124,14 @@ class AppAuthProvider extends ChangeNotifier {
       final res = await _supabase
           .from('user_roles')
           .select('role')
-          .eq('user_id', userId)
-          .maybeSingle();
+          .eq('user_id', userId);
 
-      if (res != null && res['role'] != null) {
-        _currentRole = res['role'] as String;
-      } else {
-        _currentRole = 'buyer'; // default fallback for unassigned accounts
-      }
+      _currentRole = pickHighestRole(res as List);
     } catch (e) {
-      debugPrint('Error fetching role for user $userId: $e');
+      debugPrint('Error fetching role: $e');
       _currentRole = 'buyer';
     }
+    _verifiedRole = _currentRole;
   }
 
   /// Refreshes user role directly from `user_roles` table on demand.
@@ -161,6 +177,7 @@ class AppAuthProvider extends ChangeNotifier {
       _status = AuthStatus.unauthenticated;
       _currentUser = null;
       _currentRole = null;
+      _verifiedRole = null;
       
       const failure = AuthenticationFailure(message: 'Invalid email address or password.');
       _errorMessage = failure.message;
@@ -230,6 +247,7 @@ class AppAuthProvider extends ChangeNotifier {
     } finally {
       _currentUser = null;
       _currentRole = null;
+      _verifiedRole = null;
       _isEmailVerified = false;
       _status = AuthStatus.unauthenticated;
       _isLoading = false;

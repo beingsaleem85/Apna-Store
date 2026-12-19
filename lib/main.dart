@@ -9,6 +9,7 @@ import 'core/controllers/orders_controller.dart';
 import 'core/controllers/seller_controller.dart';
 import 'core/routes/app_router.dart';
 import 'core/services/app_auth_provider.dart';
+import 'core/services/secure_session_storage.dart';
 import 'core/services/supabase_service.dart';
 import 'core/services/supabase_seller_service.dart';
 import 'core/services/app_state_provider.dart';
@@ -27,6 +28,10 @@ void main() async {
     await Supabase.initialize(
       url: AppConfig.supabaseUrl,
       anonKey: AppConfig.supabaseAnonKey,
+      // Keep login tokens in the encrypted OS keystore on mobile (audit L4).
+      authOptions: FlutterAuthClientOptions(
+        localStorage: SecureSessionStorage.forPlatform(AppConfig.supabaseUrl),
+      ),
     );
   } catch (e, st) {
     supabaseReady = false;

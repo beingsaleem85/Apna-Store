@@ -28,7 +28,8 @@ class SupabaseReturnsService {
         'p_quantity': quantity,
         'p_reason': reason,
         'p_description': description,
-        'p_evidence_paths': evidencePaths,
+        // Server expects storage paths inside the buyer's own return-evidence folder.
+        'p_evidence_urls': evidencePaths,
       });
       return Map<String, dynamic>.from(response);
     } catch (e) {

@@ -64,9 +64,9 @@ SET LOCAL ROLE anon;
 
 SELECT throws_ok(
     $$ SELECT public.create_atomic_order('key-anon-1', '[{"product_id": "bbbb4444-4444-4444-4444-444444444444", "quantity": 1}]'::jsonb, '{}'::jsonb) $$,
-    'P0001',
+    '42501',
     NULL,
-    '1. Unauthenticated user checkout raises access denied exception'
+    '1. Unauthenticated user checkout is refused: anon cannot execute create_atomic_order'
 );
 
 -- ----------------------------------------------------------------------------

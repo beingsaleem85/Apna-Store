@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:apna_store/core/utils/password_policy.dart';
 import 'package:provider/provider.dart';
 import '../../../core/services/app_state_provider.dart';
 import '../../../core/services/supabase_seller_service.dart';
@@ -366,7 +367,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                           prefixIcon: const Icon(Icons.lock_reset, color: AppTheme.lightText),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                         ),
-                        validator: (val) => val == null || val.length < 6 ? 'Min 6 characters' : null,
+                        validator: PasswordPolicy.validateNew,
                       ),
                     ),
                     const SizedBox(width: 16),

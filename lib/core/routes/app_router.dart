@@ -51,6 +51,7 @@ import '../../features/seller/screens/staff/seller_staff_permissions_screen.dart
 import '../../features/seller/screens/storefront/seller_store_decoration_screen.dart';
 import '../../features/super_admin/screens/admin_shell.dart';
 import '../../features/super_admin/screens/auth/admin_login_screen.dart';
+import '../services/app_auth_provider.dart';
 import 'app_routes.dart';
 import 'unknown_route_screen.dart';
 
@@ -77,8 +78,13 @@ class AppRouter {
     try {
       final session = Supabase.instance.client.auth.currentSession;
       if (session != null && session.user != null) {
-        final role = session.user.appMetadata['role'] ?? session.user.userMetadata?['role'];
-        if (role != null) return role.toString().toLowerCase();
+        // Trusted sources only: the role loaded from the protected `user_roles`
+        // table, or a server-set app_metadata claim. `userMetadata` is editable
+        // by the user (auth.updateUser) and must never grant access.
+        final verified = AppAuthProvider.verifiedRole;
+        if (verified != null) return verified.toLowerCase();
+        final claim = session.user.appMetadata['role'];
+        if (claim != null) return claim.toString().toLowerCase();
         return 'buyer';
       }
       return null;
