@@ -7,6 +7,8 @@ import 'package:apna_store/core/services/app_auth_provider.dart';
 import 'package:apna_store/core/services/app_state_provider.dart';
 import 'package:apna_store/core/widgets/captcha_field.dart';
 import 'package:apna_store/features/super_admin/services/admin_entry.dart';
+import 'package:apna_store/core/services/supabase_seller_service.dart';
+import 'customer_account_check.dart';
 
 void showCustomerAuthDialog(BuildContext context, {VoidCallback? onAuthSuccess, String? targetAction}) {
   showDialog(
@@ -125,10 +127,23 @@ class _CustomerAuthDialogState extends State<CustomerAuthDialog> with SingleTick
           return;
         }
       } else {
+        final sellers = Provider.of<SupabaseSellerService>(context, listen: false);
         final role = await authProvider.login(email, password, captchaToken: _captcha.token);
         if (AdminEntry.isAdminRole(role)) {
           // Staff signing in from the store go straight to the admin panel.
           if (mounted) AdminEntry.open(context, email: email, role: role!);
+          return;
+        }
+        if (await CustomerAccountCheck.isSellerAccount(sellers, role)) {
+          // Seller accounts can't shop: sign out and decline politely.
+          await authProvider.signOut();
+          _captcha.reset();
+          if (mounted) {
+            setState(() {
+              _isLoading = false;
+              _errorMessage = CustomerAccountCheck.sellerAccountMessage;
+            });
+          }
           return;
         }
       }

@@ -7,6 +7,8 @@ import '../../../../core/services/app_auth_provider.dart';
 import '../../../../core/services/app_state_provider.dart';
 import '../../../../core/widgets/captcha_field.dart';
 import '../../../super_admin/services/admin_entry.dart';
+import '../../../../core/services/supabase_seller_service.dart';
+import '../../screens/auth/customer_account_check.dart';
 
 class CustomerAuthDialogContent extends StatefulWidget {
   final VoidCallback onAuthSuccess;
@@ -96,10 +98,18 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
     });
     try {
       final auth = Provider.of<AppAuthProvider>(context, listen: false);
+      final sellers = Provider.of<SupabaseSellerService>(context, listen: false);
       final role = await auth.login(email, password, captchaToken: _loginCaptcha.token);
       if (AdminEntry.isAdminRole(role)) {
         // Staff signing in from the store go straight to the admin panel.
         if (mounted) AdminEntry.open(context, email: email, role: role!);
+        return;
+      }
+      if (await CustomerAccountCheck.isSellerAccount(sellers, role)) {
+        // Seller accounts can't shop: sign out and decline politely.
+        await auth.signOut();
+        _loginCaptcha.reset();
+        if (mounted) setState(() => _errorMessage = CustomerAccountCheck.sellerAccountMessage);
         return;
       }
       widget.onAuthSuccess();
