@@ -283,6 +283,15 @@ Fixes are in the working tree, not yet committed or deployed. Database changes a
 | L8 | Fixed | Uploads to `product-images` and `seller-store-media` require owning a store. |
 | L9 | Fixed | Superseded policies were dropped on `categories`, `wallet_accounts`, `user_roles`, `seller_payout_requests` and KYC. `buyer_orders` now has one read policy: the buyer, a seller with items in the order, or staff with `orders.view` (no more legacy `is_admin()`). `order_items` uses the same staff rule. `commission_rules` is no longer public: reading needs `commission.view` and writing needs `commission.edit`. `role_permissions` shows users only their own roles' rows, and the full matrix only to staff with `roles.view`. No table in `public` has more than one read policy. |
 
+**Production rollout (2026-12-20):**
+
+- A backup of the production schema and data was taken first, outside the repo: `D:\AntiGravity\apna_store_backups\2026-12-19_pre_security_migration\`.
+- Migrations `20260835000000`, `20260836000000` and `20260837000000` were applied to production (`ycpcddegzsdjdnrnoxpk`) without errors.
+- `20260837000000_cms_banner_policy_fix.sql` was added during rollout. The `cms_banners` policies checked `user_roles` directly, and anonymous visitors cannot read that table, so banners failed for every logged-out visitor. The policies now use `has_permission()`.
+- Live API check: the storefront reads (categories, stores, brands, banners, flash sale, quote) work for logged-out visitors. The wallet and cancel RPCs, `commission_rules`, `role_permissions` and `buyer_orders` are refused.
+- Edge functions `deactivate-user` and `reactivate-user` were deployed; production had none before. The production site is in their default CORS allow-list, so the `ALLOWED_ORIGINS` secret is optional. Other origins are refused, and so are calls without a logged-in user.
+- Still manual in the Supabase dashboard: the password rules, email confirmation, leaked-password protection, CAPTCHA, SMTP, and the site URL / redirect allow-list.
+
 **Behaviour changes to expect after deploying:**
 
 - Orders of Rs. 5000 or more now get free shipping at checkout, matching what the quote already showed.

@@ -1,16 +1,21 @@
 // Shared HTTP helpers for edge functions.
 //
-// CORS: set the ALLOWED_ORIGINS secret to a comma-separated list, e.g.
+// CORS: optionally set the ALLOWED_ORIGINS secret to a comma-separated list, e.g.
 //   supabase secrets set ALLOWED_ORIGINS="https://your-domain.com,https://apna-store.vercel.app"
 // Requests from other origins get no Access-Control-Allow-Origin header.
-// If the secret is not set, localhost origins are allowed for development only.
+// If the secret is not set, the production site and local dev origins are allowed.
 
-const DEV_ORIGINS = ['http://localhost:8080', 'http://127.0.0.1:8080', 'http://localhost:3000'];
+const DEFAULT_ORIGINS = [
+  'https://apna-store-sigma.vercel.app',
+  'http://localhost:8080',
+  'http://127.0.0.1:8080',
+  'http://localhost:3000',
+];
 
 function allowedOrigins(): string[] {
   const raw = Deno.env.get('ALLOWED_ORIGINS') ?? '';
   const list = raw.split(',').map((o) => o.trim()).filter((o) => o.length > 0);
-  return list.length > 0 ? list : DEV_ORIGINS;
+  return list.length > 0 ? list : DEFAULT_ORIGINS;
 }
 
 export function corsHeaders(req: Request): Record<string, string> {
