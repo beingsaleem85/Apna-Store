@@ -6,7 +6,7 @@ import '../../../../core/errors/failures.dart';
 import '../../../../core/services/app_auth_provider.dart';
 import '../../../../core/widgets/captcha_field.dart';
 import '../../core/theme/admin_theme.dart';
-import '../../services/super_admin_provider.dart';
+import '../../services/admin_entry.dart';
 
 class SuperAdminLoginScreen extends StatefulWidget {
   const SuperAdminLoginScreen({super.key});
@@ -208,15 +208,9 @@ class _SuperAdminLoginScreenState extends State<SuperAdminLoginScreen> {
       if (!mounted) return;
 
       final normalizedRole = (role ?? '').toLowerCase();
-      if (normalizedRole == 'admin' || normalizedRole == 'superadmin' || normalizedRole == 'super_admin' || normalizedRole == 'owner') {
-        final adminProvider = Provider.of<SuperAdminProvider>(context, listen: false);
-        adminProvider.initializeAdminSession(
-          email: _emailController.text,
-          backendRole: normalizedRole,
-        );
-
+      if (AdminEntry.isAdminRole(normalizedRole)) {
         setState(() => _isLoading = false);
-        Navigator.pushReplacementNamed(context, '/super-admin');
+        AdminEntry.open(context, email: _emailController.text, role: normalizedRole);
       } else {
         await authProvider.signOut();
         setState(() {

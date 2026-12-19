@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../core/errors/failures.dart';
 import '../../../core/services/app_auth_provider.dart';
 import '../../../core/widgets/captcha_field.dart';
+import '../../super_admin/services/admin_entry.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -48,8 +49,8 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() => _isLoading = false);
 
       final normalizedRole = (role ?? '').toLowerCase();
-      if (normalizedRole == 'admin' || normalizedRole == 'superadmin' || normalizedRole == 'super_admin' || normalizedRole == 'owner') {
-        Navigator.pushReplacementNamed(context, '/super-admin');
+      if (AdminEntry.isAdminRole(normalizedRole)) {
+        AdminEntry.open(context, email: _emailController.text, role: normalizedRole);
       } else if (normalizedRole == 'seller') {
         Navigator.pushReplacementNamed(context, '/seller/dashboard');
       } else {

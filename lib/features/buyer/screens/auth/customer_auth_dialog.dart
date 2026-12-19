@@ -6,6 +6,7 @@ import 'package:apna_store/core/constants/app_breakpoints.dart';
 import 'package:apna_store/core/services/app_auth_provider.dart';
 import 'package:apna_store/core/services/app_state_provider.dart';
 import 'package:apna_store/core/widgets/captcha_field.dart';
+import 'package:apna_store/features/super_admin/services/admin_entry.dart';
 
 void showCustomerAuthDialog(BuildContext context, {VoidCallback? onAuthSuccess, String? targetAction}) {
   showDialog(
@@ -124,7 +125,12 @@ class _CustomerAuthDialogState extends State<CustomerAuthDialog> with SingleTick
           return;
         }
       } else {
-        await authProvider.login(email, password, captchaToken: _captcha.token);
+        final role = await authProvider.login(email, password, captchaToken: _captcha.token);
+        if (AdminEntry.isAdminRole(role)) {
+          // Staff signing in from the store go straight to the admin panel.
+          if (mounted) AdminEntry.open(context, email: email, role: role!);
+          return;
+        }
       }
 
       if (mounted) {

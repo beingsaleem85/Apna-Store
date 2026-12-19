@@ -5,6 +5,7 @@ import '../../../core/errors/failures.dart';
 import '../../../core/services/app_auth_provider.dart';
 import '../../../core/services/supabase_seller_service.dart';
 import '../../../core/widgets/captcha_field.dart';
+import '../../super_admin/services/admin_entry.dart';
 import '../../../core/routes/app_router.dart';
 import '../../../core/constants/theme.dart';
 import '../../../core/widgets/dev_version_banner.dart';
@@ -536,11 +537,10 @@ class _SellerLandingPageState extends State<SellerLandingPage> {
                       final currentUser = authProvider.currentUser;
                       if (currentUser != null) {
                         final normalizedRole = (role ?? '').toLowerCase();
-                        if (normalizedRole == 'seller' ||
-                            normalizedRole == 'admin' ||
-                            normalizedRole == 'superadmin' ||
-                            normalizedRole == 'super_admin' ||
-                            normalizedRole == 'owner') {
+                        if (AdminEntry.isAdminRole(normalizedRole)) {
+                          // Staff signing in here go to the admin panel.
+                          AdminEntry.open(context, email: _emailController.text, role: normalizedRole);
+                        } else if (normalizedRole == 'seller') {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(content: Text('Logged in successfully!'), backgroundColor: Colors.green),
                           );

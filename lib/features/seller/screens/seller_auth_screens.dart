@@ -6,6 +6,7 @@ import '../../../core/services/app_auth_provider.dart';
 import '../../../core/services/app_state_provider.dart';
 import '../../../core/errors/failures.dart';
 import '../../../core/widgets/captcha_field.dart';
+import '../../super_admin/services/admin_entry.dart';
 import '../../../core/services/supabase_seller_service.dart';
 import '../../../core/constants/theme.dart';
 
@@ -222,11 +223,11 @@ class _SellerLoginScreenState extends State<SellerLoginScreen> {
       final currentUser = authProvider.currentUser;
       if (currentUser != null) {
         final normalizedRole = (role ?? '').toLowerCase();
-        if (normalizedRole == 'seller' ||
-            normalizedRole == 'admin' ||
-            normalizedRole == 'superadmin' ||
-            normalizedRole == 'super_admin' ||
-            normalizedRole == 'owner') {
+        if (AdminEntry.isAdminRole(normalizedRole)) {
+          // Staff signing in here go to the admin panel.
+          setState(() => _isLoading = false);
+          AdminEntry.open(context, email: _emailController.text, role: normalizedRole);
+        } else if (normalizedRole == 'seller') {
           setState(() => _isLoading = false);
           Navigator.pushReplacementNamed(context, '/seller/dashboard');
         } else {

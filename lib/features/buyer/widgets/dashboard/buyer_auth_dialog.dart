@@ -6,6 +6,7 @@ import '../../../../core/constants/app_breakpoints.dart';
 import '../../../../core/services/app_auth_provider.dart';
 import '../../../../core/services/app_state_provider.dart';
 import '../../../../core/widgets/captcha_field.dart';
+import '../../../super_admin/services/admin_entry.dart';
 
 class CustomerAuthDialogContent extends StatefulWidget {
   final VoidCallback onAuthSuccess;
@@ -95,7 +96,12 @@ class _CustomerAuthDialogContentState extends State<CustomerAuthDialogContent> {
     });
     try {
       final auth = Provider.of<AppAuthProvider>(context, listen: false);
-      await auth.login(email, password, captchaToken: _loginCaptcha.token);
+      final role = await auth.login(email, password, captchaToken: _loginCaptcha.token);
+      if (AdminEntry.isAdminRole(role)) {
+        // Staff signing in from the store go straight to the admin panel.
+        if (mounted) AdminEntry.open(context, email: email, role: role!);
+        return;
+      }
       widget.onAuthSuccess();
       if (mounted) Navigator.pop(context);
     } catch (e) {
