@@ -45,8 +45,13 @@ android {
 
     buildTypes {
         release {
-            if (keystorePropertiesFile.exists()) {
-                signingConfig = signingConfigs.getByName("release")
+            // Release key when key.properties exists; otherwise the debug key,
+            // so the APK is still signed and installs for testing. Play Store
+            // uploads need the real release key.
+            signingConfig = if (keystorePropertiesFile.exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
             }
         }
     }
